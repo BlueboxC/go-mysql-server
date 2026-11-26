@@ -24,11 +24,9 @@ import (
 	"gopkg.in/src-d/go-errors.v1"
 
 	"github.com/dolthub/go-mysql-server/sql"
+	"github.com/dolthub/go-mysql-server/sql/expression"
 	"github.com/dolthub/go-mysql-server/sql/types"
 )
-
-// ErrUintOverflow remains available for callers; mixed integer comparisons now preserve the unsigned range.
-var ErrUintOverflow = errors.NewKind("Unsigned integer too big to fit on signed integer")
 
 type cmpDir uint8
 
@@ -41,10 +39,11 @@ func cmpDec(
 	ctx *sql.Context,
 	args []sql.Expression,
 	row sql.Row,
-	decType sql.DecimalType,
+	cmpType sql.Type,
+	decTyoe sql.DecimalType,
 	direction cmpDir) (any, error) {
 	var res *apd.Decimal
-	scale := int64(decType.Scale())
+	scale := int64(decTyoe.Scale())
 	for _, arg := range args {
 		val, err := arg.Eval(ctx, row)
 		if err != nil {
@@ -102,13 +101,14 @@ func cmpEval(
 
 	// Compare exact values without losing digits through float64.
 	if dt, ok := retType.(sql.DecimalType); ok {
-		return cmpDec(ctx, args, row, dt, direction)
+		return cmpDec(ctx, args, row, cmpType, dt, direction)
 	}
 
 	if cmpType == nil {
 		cmpType = retType
 	}
 	var res any
+	var invalidDatetime bool
 	for _, arg := range args {
 		val, err := arg.Eval(ctx, row)
 		if err != nil {
@@ -118,6 +118,13 @@ func cmpEval(
 			return nil, nil
 		}
 
+		if types.IsDatetimeType(cmpType) && types.IsNumber(arg.Type(ctx)) {
+			// Temporal comparisons parse numeric arguments as compact datetime strings.
+			val, _, err = types.LongText.Convert(ctx, val)
+			if err != nil {
+				return nil, err
+			}
+		}
 		v, _, err := cmpType.Convert(ctx, val)
 		if err != nil {
 			if sql.ErrIncorrectValue.Is(err) {
@@ -125,6 +132,9 @@ func cmpEval(
 			} else if !sql.HandleConvertWarning(ctx, err) {
 				return nil, err
 			}
+		}
+		if v == nil && types.IsDatetimeType(cmpType) {
+			invalidDatetime = true
 		}
 		if res == nil {
 			res = v
@@ -144,6 +154,11 @@ func cmpEval(
 			res = v
 		}
 	}
+	if invalidDatetime && direction == cmpLess && types.IsText(retType) {
+		// An invalid date sorts below valid dates. MySQL compares raw strings
+		// when that minimum cannot be formatted as a datetime.
+		return cmpEval(ctx, args, row, nil, retType, direction)
+	}
 	res, _, err := types.TypeAwareConversion(ctx, res, cmpType, retType)
 	if err != nil {
 		if sql.ErrIncorrectValue.Is(err) {
@@ -158,22 +173,36 @@ func cmpEval(
 // cmpIntPrec distinguishes literal widths and CAST metadata from
 // integer column widths, which cannot be inferred from the SQL type alone.
 func cmpIntPrec(arg sql.Expression, typ sql.Type) uint8 {
-	var columnPrecision uint8
+	switch arg := arg.(type) {
+	case *expression.Literal:
+		if _, ok := arg.Value().(bool); ok {
+			return 1
+		}
+		return uint8(len(strings.TrimPrefix(fmt.Sprint(arg.Value()), "-")))
+	case *expression.UnaryMinus:
+		return cmpIntPrec(arg.Child, typ)
+	case *expression.Convert:
+		if types.IsUnsigned(typ) {
+			return 21
+		}
+		return 20
+	}
 	switch typ {
 	case types.Int8, types.Uint8, types.Boolean:
-		columnPrecision = 3
+		return 3
 	case types.Int16, types.Uint16:
-		columnPrecision = 5
+		return 5
 	case types.Int24, types.Uint24:
-		columnPrecision = 8
+		return 8
 	case types.Int32, types.Uint32:
-		columnPrecision = 10
+		return 10
 	case types.Int64:
-		columnPrecision = 19
+		return 19
 	case types.Uint64:
-		columnPrecision = 20
+		return 20
+	default:
+		return 0
 	}
-	return compIntegerPrecision(arg, typ, columnPrecision)
 }
 
 // cmpRetType is used to determine the comparison and return type from args based on the rules described for
@@ -257,6 +286,15 @@ func cmpRetType(ctx *sql.Context, args ...sql.Expression) (sql.Type, sql.Type, e
 	// type, then converted to the result type (determined in remaining logic).
 	var cmpType sql.Type
 	if hasDatetime || (hasDate && hasTime) {
+		dtPrec = max(dtPrec, int(decScale))
+		if hasFloat || hasDouble {
+			dtPrec = types.MaxDatetimePrecision
+		}
+		for _, arg := range args {
+			if types.IsText(arg.Type(ctx)) {
+				dtPrec = max(dtPrec, cmpDatetimePrecision(ctx, arg))
+			}
+		}
 		dtPrec = min(dtPrec, types.MaxDatetimePrecision)
 		cmpType = types.MustCreateDatetimeType(sqltypes.Datetime, dtPrec)
 	} else if hasDate {
@@ -497,4 +535,43 @@ func (f *Least) Children() []sql.Expression { return f.Args }
 // Eval implements the Expression interface.
 func (f *Least) Eval(ctx *sql.Context, row sql.Row) (any, error) {
 	return cmpEval(ctx, f.Args, row, f.cmpType, f.retType, cmpLess)
+}
+
+// cmpDatetimePrecision infers constant string precision without evaluating row-dependent expressions.
+func cmpDatetimePrecision(ctx *sql.Context, arg sql.Expression) int {
+	if isCmpConstantString(ctx, arg) {
+		value, err := arg.Eval(ctx, nil)
+		if err == nil {
+			switch value := value.(type) {
+			case string:
+				return types.DatetimePrecisionFromString(value)
+			case []byte:
+				return types.DatetimePrecisionFromString(string(value))
+			}
+		}
+	}
+	return types.MaxDatetimePrecision
+}
+
+// isCmpConstantString permits only known, side-effect-free string expressions with literal leaves.
+func isCmpConstantString(ctx *sql.Context, arg sql.Expression) bool {
+	switch arg := arg.(type) {
+	case *expression.Literal:
+		return true
+	case *Concat, *ConcatWithSeparator, *expression.CollatedExpression:
+		// No-op here, for these; they get processed after the switch block
+	case *expression.Convert:
+		if !types.IsText(arg.Type(ctx)) {
+			return false
+		}
+	default:
+		return false
+	}
+
+	for _, child := range arg.Children() {
+		if !isCmpConstantString(ctx, child) {
+			return false
+		}
+	}
+	return true
 }

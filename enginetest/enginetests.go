@@ -1017,18 +1017,9 @@ func setSecureFilePriv(harness Harness) error {
 		wd = "./"
 	}
 	ctx := NewContext(harness)
-	registry := ctx.SystemVariables()
-	values := map[string]interface{}{
+	return ctx.SystemVariables().AssignValues(ctx, map[string]interface{}{
 		"secure_file_priv": wd,
-	}
-	if ctx.EngineVariables() == nil {
-		// Legacy harness contexts use the package registry directly.
-		return registry.AssignValues(values)
-	}
-	if aware, ok := registry.(sql.ContextAwareSystemVariableRegistry); ok {
-		return aware.AssignValuesWithContext(ctx, values)
-	}
-	return fmt.Errorf("secure_file_priv initialization: system registry does not support context-aware assignment")
+	})
 }
 
 func TestLoadData(t *testing.T, harness Harness) {
@@ -1783,8 +1774,9 @@ func TestExpressionsScripts(t *testing.T, harness Harness) {
 	testScriptTests(t, harness, queries.ExpressionsScriptTests, false)
 }
 
+// TestAggregationScripts runs aggregation scripts through |harness|.
 func TestAggregationScripts(t *testing.T, harness Harness) {
-	testScriptTests(t, harness, queries.AggregationScriptTests, false)
+	testScriptTests(t, harness, queries.AggregationScriptTests, false, validateNoSelfReferencingAliases)
 }
 
 func TestTemporalScripts(t *testing.T, harness Harness) {
@@ -1794,23 +1786,6 @@ func TestTemporalScripts(t *testing.T, harness Harness) {
 func TestEnumsAndSetsScripts(t *testing.T, harness Harness) {
 	testScriptTests(t, harness, queries.EnumsScriptTests, false)
 	testScriptTests(t, harness, queries.SetsScriptTests, false)
-}
-
-func testScriptTests(t *testing.T, harness Harness, scripts []queries.ScriptTest, prepared bool) {
-	t.Helper()
-	harness.Setup(setup.MydbData)
-	for _, script := range scripts {
-		if sh, ok := harness.(SkippingHarness); ok && sh.SkipQueryTest(script.Name) {
-			t.Run(script.Name, func(t *testing.T) { t.Skip(script.Name) })
-			continue
-		}
-
-		if prepared {
-			TestScriptPrepared(t, harness, script)
-		} else {
-			TestScript(t, harness, script)
-		}
-	}
 }
 
 func TestConversionsScripts(t *testing.T, harness Harness) {
@@ -1893,8 +1868,9 @@ func TestLoadDataPrepared(t *testing.T, harness Harness) {
 	}
 }
 
+// TestAggregationScriptsPrepared runs aggregation scripts with bind variables.
 func TestAggregationScriptsPrepared(t *testing.T, harness Harness) {
-	testScriptTests(t, harness, queries.AggregationScriptTests, true)
+	testScriptTests(t, harness, queries.AggregationScriptTests, true, validateNoSelfReferencingAliases)
 }
 
 func TestConversionsScriptsPrepared(t *testing.T, harness Harness) {
@@ -2177,11 +2153,6 @@ func TestUserAuthentication(t *testing.T, h Harness) {
 	require.NoError(t, err)
 	for _, script := range queries.ServerAuthTests {
 		t.Run(script.Name, func(t *testing.T) {
-			ctx := NewContextWithClient(clientHarness, sql.Client{
-				User:    "root",
-				Address: "localhost",
-			})
-
 			tlsCert, err := tls.LoadX509KeyPair("./testdata/selfsigned_cert.pem", "./testdata/selfsigned_key.pem")
 			require.NoError(t, err)
 			tlsConfig := tls.Config{
@@ -2201,6 +2172,10 @@ func TestUserAuthentication(t *testing.T, h Harness) {
 			if !ok {
 				t.Skip("Need a *sqle.Engine for TestUserAuthentication")
 			}
+			ctx := NewContextWithClient(clientHarness, sql.Client{
+				User:    "root",
+				Address: "localhost",
+			})
 
 			defer engine.Close()
 			engine.EngineAnalyzer().Catalog.MySQLDb.AddRootAccount()
@@ -2223,7 +2198,7 @@ func TestUserAuthentication(t *testing.T, h Harness) {
 				require.FailNow(t, "harness must implement ServerHarness")
 			}
 
-			s, err := server.NewServer(serverConfig, engine, sql.NewContext, serverHarness.SessionBuilder(), nil)
+			s, err := server.NewServer(serverConfig, engine, sql.ContextFactoryWithVariables(engine.Variables()), serverHarness.SessionBuilder(), nil)
 			require.NoError(t, err)
 			go func() {
 				err := s.Start()
@@ -4536,8 +4511,8 @@ func TestTransactionScripts(t *testing.T, harness Harness) {
 
 func TestConcurrentProcessList(t *testing.T, harness Harness) {
 	require := require.New(t)
-	variables.InitStatusVariables()
-	pl := sqle.NewProcessList()
+
+	pl := sqle.NewProcessListWithVariables(variables.NewEngineVariables())
 	numSessions := 2
 
 	for i := 0; i < numSessions; i++ {
@@ -5534,7 +5509,7 @@ func TestTypesOverWire(t *testing.T, harness ClientHarness, sessionBuilder serve
 				Address:        fmt.Sprintf("localhost:%d", port),
 				MaxConnections: 1000,
 			}
-			s, err := server.NewServer(serverConfig, engine, sql.NewContext, sessionBuilder, nil)
+			s, err := server.NewServer(serverConfig, engine, sql.ContextFactoryWithVariables(engine.Variables()), sessionBuilder, nil)
 			require.NoError(t, err)
 			go func() {
 				err := s.Start()
@@ -5762,17 +5737,12 @@ func findRole(toUser string, roles []*mysql_db.RoleEdge) *mysql_db.RoleEdge {
 }
 
 func TestBlobs(t *testing.T, h Harness) {
-	ctx := sql.NewEmptyContext()
 	h.Setup(setup.MydbData, setup.BlobData, setup.MytableData)
 
 	// By default, strict_mysql_compatibility is disabled, but these tests require it to be enabled.
-	err := sql.SystemVariables.SetGlobal(ctx, "strict_mysql_compatibility", int8(1))
-	require.NoError(t, err)
 	for _, tt := range queries.BlobErrors {
-		runQueryErrorTest(t, h, tt)
+		runQueryErrorTest(t, h, tt, "SET GLOBAL strict_mysql_compatibility = 1")
 	}
-	err = sql.SystemVariables.SetGlobal(ctx, "strict_mysql_compatibility", int8(0))
-	require.NoError(t, err)
 
 	e := MustNewEngine(t, h)
 	defer e.Close()
@@ -6073,4 +6043,32 @@ func TestVariablesScripts(t *testing.T, harness Harness) {
 
 func TestVariablesScriptsPrepared(t *testing.T, harness Harness) {
 	testScriptTests(t, harness, queries.VariablesScriptTests, true)
+}
+
+// testScriptTests runs |scripts| in separate engines to isolate their state.
+//
+// |prepared| enables bind variables to cover parameterized query execution.
+//
+// Optional |checks| are passed to [TestScript] or [TestScriptPrepared].
+func testScriptTests(
+	t *testing.T,
+	harness Harness,
+	scripts []queries.ScriptTest,
+	prepared bool,
+	checks ...func(*sql.Context, sql.Node) error,
+) {
+	t.Helper()
+	harness.Setup(setup.MydbData)
+	for _, script := range scripts {
+		if sh, ok := harness.(SkippingHarness); ok && sh.SkipQueryTest(script.Name) {
+			t.Run(script.Name, func(t *testing.T) { t.Skip(script.Name) })
+			continue
+		}
+
+		if prepared {
+			TestScriptPrepared(t, harness, script, checks...)
+		} else {
+			TestScript(t, harness, script, checks...)
+		}
+	}
 }

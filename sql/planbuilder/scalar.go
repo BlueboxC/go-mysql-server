@@ -45,6 +45,7 @@ func (b *Builder) buildWhere(inScope *scope, where *ast.Where) {
 	inScope.node = filterNode
 }
 
+// buildScalar returns the [sql.Expression] for |e|, resolved in |inScope|.
 func (b *Builder) buildScalar(inScope *scope, e ast.Expr) (ex sql.Expression) {
 	defer func() {
 		if !(b.bindCtx == nil || b.bindCtx.resolveOnly) {
@@ -235,10 +236,8 @@ func (b *Builder) buildScalar(inScope *scope, e ast.Expr) (ex sql.Expression) {
 		}
 
 		name := v.Name.Lowered()
+		// An unqualified name is resolved by the function provider, which may search more than one schema
 		schemaName := v.Qualifier.String()
-		if schemaName == "" {
-			schemaName = inScope.schemaName
-		}
 		var args []sql.Expression
 		buildArgs := func() []sql.Expression {
 			if args == nil {
@@ -274,6 +273,10 @@ func (b *Builder) buildScalar(inScope *scope, e ast.Expr) (ex sql.Expression) {
 				err := sql.ErrFunctionNotFound.New(name)
 				b.handleErr(err)
 			}
+		}
+
+		if v.Filter != nil {
+			b.handleErr(sql.ErrFilterOnNonAggregate.New(name))
 		}
 
 		buildArgs()
@@ -486,7 +489,7 @@ func (b *Builder) buildScalar(inScope *scope, e ast.Expr) (ex sql.Expression) {
 			expr2 sql.Expression
 		)
 
-		unit = expression.NewLiteral(v.Unit, types.LongText)
+		unit = expression.NewKeyword(v.Unit)
 		expr1 = b.buildScalar(inScope, v.Expr1)
 		expr2 = b.buildScalar(inScope, v.Expr2)
 
@@ -627,6 +630,21 @@ func (b *Builder) buildUnaryScalar(inScope *scope, e *ast.UnaryExpr) sql.Express
 	case ast.MinusStr:
 		expr := b.buildScalar(inScope, e.Expr)
 		return expression.NewUnaryMinus(expr)
+	case ast.TildaStr:
+		expr := b.buildScalar(inScope, e.Expr)
+		// Hex literals use numeric evaluation, unlike binary string expressions.
+		operand := e.Expr
+		for {
+			paren, ok := operand.(*ast.ParenExpr)
+			if !ok {
+				break
+			}
+			operand = paren.Expr
+		}
+		if literal, ok := operand.(*ast.SQLVal); ok && (literal.Type == ast.HexVal || literal.Type == ast.HexNum) {
+			return expression.NewBitNotNumeric(expr)
+		}
+		return expression.NewBitNot(expr)
 	case ast.PlusStr:
 		// Unary plus expressions do nothing (do not turn the expression positive). Just return the underlying expressio return b.buildScalar(inScope, e.Expr)
 		return b.buildScalar(inScope, e.Expr)
@@ -736,15 +754,27 @@ func (b *Builder) typeExpandComparisonLiteral(left, right sql.Expression) (sql.E
 	}
 
 	if leftGf != nil && rightLit != nil {
-		if types.IsSigned(left.Type(b.ctx)) && types.IsSigned(right.Type(b.ctx)) ||
-			types.IsUnsigned(left.Type(b.ctx)) && types.IsUnsigned(right.Type(b.ctx)) ||
-			types.IsFloat(left.Type(b.ctx)) && types.IsFloat(right.Type(b.ctx)) ||
-			types.IsText(left.Type(b.ctx)) && types.IsText(right.Type(b.ctx)) {
-			if left.Type(b.ctx).MaxTextResponseByteLength(b.ctx) >= right.Type(b.ctx).MaxTextResponseByteLength(b.ctx) {
+		lType := left.Type(b.ctx)
+		rType := right.Type(b.ctx)
+		if types.IsSigned(lType) && types.IsSigned(rType) ||
+			types.IsUnsigned(lType) && types.IsUnsigned(rType) ||
+			types.IsFloat(lType) && types.IsFloat(rType) ||
+			types.IsText(lType) && types.IsText(rType) {
+			if lType.MaxTextResponseByteLength(b.ctx) >= rType.MaxTextResponseByteLength(b.ctx) {
 				// The types are congruent and the literal does not lose
 				// information casting to the column type. The conditions
 				// should preclude out of range, casting errors, or
 				// correctness missteps.
+				val, _, err := leftGf.Type(b.ctx).Convert(b.ctx, rightLit.Value())
+				if err != nil && !expression.ErrNilOperand.Is(err) {
+					b.handleErr(err)
+				}
+				right = expression.NewLiteral(val, leftGf.Type(b.ctx))
+			}
+		} else if types.IsDecimal(lType) && types.IsDecimal(rType) {
+			lDecType := lType.(sql.DecimalType)
+			rDecType := rType.(sql.DecimalType)
+			if lDecType.Precision() >= rDecType.Precision() && lDecType.Scale() >= rDecType.Scale() {
 				val, _, err := leftGf.Type(b.ctx).Convert(b.ctx, rightLit.Value())
 				if err != nil && !expression.ErrNilOperand.Is(err) {
 					b.handleErr(err)
@@ -1159,7 +1189,7 @@ func (b *Builder) ConvertVal(v *ast.SQLVal) sql.Expression {
 // filter, since we only need to load the tables once. All steps after this
 // one can assume that the expression has been fully resolved and is valid.
 func (b *Builder) buildMatchAgainst(inScope *scope, v *ast.MatchExpr) *expression.MatchAgainst {
-	rts := getResolvedTablesByName(b.ctx, inScope.node)
+	rts := getResolvedTablesByNameWithSubqueries(b.ctx, inScope.node, false)
 	// MATCH ... AGAINST may name a column through a derived table, but the
 	// full-text index belongs to the table that derived table reads from.
 	derivedAliases := make(map[string]*plan.SubqueryAlias)
@@ -1170,6 +1200,8 @@ func (b *Builder) buildMatchAgainst(inScope *scope, v *ast.MatchExpr) *expressio
 				rts[name] = rt
 				derivedAliases[name] = sqa
 			}
+			// Nested aliases belong to the subquery's lexical scope.
+			return false
 		}
 		return true
 	})

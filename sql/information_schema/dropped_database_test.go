@@ -124,8 +124,8 @@ func TestInformationSchemaToleratesDroppedDatabase(t *testing.T) {
 
 	newQuery := func(pro *memory.DbProvider, e *sqle.Engine) func(db, q string) ([]sql.Row, error) {
 		return func(db, q string) ([]sql.Row, error) {
-			session := memory.NewSession(sql.NewBaseSessionWithClientServer("address", sql.Client{Address: "localhost", User: "root"}, 1), pro)
-			ctx := sql.NewContext(context.Background(), sql.WithSession(session))
+			session := memory.NewSession(sql.NewBaseSessionWithClientServerWithVariables("address", sql.Client{Address: "localhost", User: "root"}, 1, e.Variables()), pro)
+			ctx := e.NewContext(context.Background(), sql.WithSession(session))
 			ctx.SetCurrentDatabase(db)
 			_, iter, _, err := e.Query(ctx, q)
 			if err != nil {

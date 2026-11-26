@@ -10,9 +10,11 @@ Root owns the pinned upstream base, adaptation policy and attribution in FORK.md
 
 ## Local Contracts
 
-- Base this dependency on upstream 38a1fb50b434dc88df4a6e6dd3a3b50598dc9446 with Go 1.27.3. Preserve the Apache-2.0 license, public module path and current upstream MIN/MAX and MOD fixes.
+- Use GMS `a5728034101f276c024d3478e9f08b4c5f4bd786` with Dolt v2.7.6 and Vitess `v0.0.0-20261120232051-da8944cd9673`. The module minimum is Go 1.27.3. Select Go 1.27.4 for qualification and consumer builds. Preserve the Apache-2.0 license, public module path and upstream MIN/MAX and MOD fixes.
+- Keep at least go-jose/v4 4.1.7, klauspost/compress 1.20.2, golang.org/x/net 0.61.0, golang.org/x/crypto 0.58.0 and google.golang.org/grpc 1.83.2.
 - Projected aliases require unique column IDs independently of sibling-reference visibility.
 - Preserve predicates and NULL/cardinality semantics through optimizer rewrites; use full-scan or unsupported-reordering fallbacks when exact index bounds or complete relation properties cannot be proved. Keyed FULLTEXT deduplication must preserve separate physical keyless rows.
+- MATCH table lookup stops at derived-table lexical boundaries before collecting ordinary aliases; derived aliases retain their own explicit binding. UPDATE keeps its existing cross-subquery traversal.
 - Full-Text costed scans require a MATCH predicate bound to that exact index. Other AND predicates remain residual filters; OR branches without a complete lookup use the ordinary fallback. Ordinary indexes cannot consume MATCH predicates.
 - Missing databases during catalog enumeration may be skipped only through typed missing-database errors; propagate unrelated failures and preserve routine visibility.
 - MOD exposes operand-appropriate integer/float/decimal metadata; exact remainders retain dividend signedness and zero normalization.
@@ -38,7 +40,7 @@ Keep the patch focused on the reported SQL behavior; qualify the complete consum
 
 ## Verification
 
-Run view and reported SQL queries in normal and prepared mode, query-plan suites, expression/types, catalog and planbuilder tests. Compare broader failures against the unchanged base; pure-Go regex behavior is distinct from ICU expectations.
+Run view and reported SQL queries in normal and prepared mode, query-plan suites, expression/types, catalog and planbuilder tests. Check typed database disappearance and unrelated errors in catalog and session routes. Compare broader failures against the unchanged base; pure-Go regex behavior is distinct from ICU expectations.
 
 Run TestSetGlobalAuthorization and TestUserPrivileges, including grant/revoke on the same session, copied bound plans, persistence and rejection before partial assignment. Qualify the Dolt SQL server with disposable users and persisted configuration before consumer installation.
 

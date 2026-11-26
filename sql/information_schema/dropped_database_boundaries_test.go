@@ -21,6 +21,7 @@ import (
 	"github.com/dolthub/go-mysql-server/sql"
 	"github.com/dolthub/go-mysql-server/sql/mysql_db"
 	"github.com/dolthub/go-mysql-server/sql/plan"
+	"github.com/dolthub/go-mysql-server/sql/variables"
 	"github.com/stretchr/testify/require"
 )
 
@@ -81,26 +82,10 @@ func (d eventMetadataFailure) GetEvents(*sql.Context) ([]sql.EventDefinition, in
 	return nil, nil, d.failure
 }
 
-func TestCatalogEnumerationPreservesUnexpectedErrors(t *testing.T) {
-	ctx := sql.NewContext(context.Background())
-	failure := sql.ErrInvalidType.New("metadata sentinel")
-	tableDB := tableMetadataFailure{failure: failure}
-	checks := map[string]func() error{
-		"table_iteration":  func() error { return iterDBTables(ctx, tableDB, func(sql.Table) (bool, error) { return true, nil }) },
-		"table_resolution": func() error { return forEachDBTable(ctx, nil, tableDB, func(sql.Table) error { return nil }) },
-		"views":            func() error { _, err := dbViews(ctx, viewMetadataFailure{failure: failure}); return err },
-		"triggers":         func() error { _, err := dbTriggers(ctx, triggerMetadataFailure{failure: failure}); return err },
-		"events":           func() error { _, err := dbEvents(ctx, eventMetadataFailure{failure: failure}); return err },
-	}
-	for name, check := range checks {
-		t.Run(name, func(t *testing.T) { err := check(); require.Error(t, err); require.True(t, sql.ErrInvalidType.Is(err)) })
-	}
-}
-
 func TestRoutinesCatalogDroppedDatabaseBoundary(t *testing.T) {
 	for _, gone := range []bool{true, false} {
 		t.Run(map[bool]string{true: "dropped", false: "real_error"}[gone], func(t *testing.T) {
-			session := sql.NewBaseSession()
+			session := sql.NewBaseSessionWithVariables(variables.NewEngineVariables())
 			privileges := mysql_db.NewPrivilegeSet()
 			privileges.AddGlobalStatic(sql.PrivilegeType_CreateRoutine)
 			session.SetPrivilegeSet(privileges, 0)

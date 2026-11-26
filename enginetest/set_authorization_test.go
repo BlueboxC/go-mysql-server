@@ -114,6 +114,8 @@ func TestSetGlobalAuthorization(t *testing.T) {
 
 	// Catalog-free builders also remain usable for standalone expression plans.
 	b = planbuilder.New(ctx, nil, nil)
-	_, _, _, _, err = b.Parse("SET @standalone = 1", nil, false)
-	require.NoError(t, err)
+	require.NotPanics(t, func() {
+		_, _, _, _, err = b.Parse("SET @standalone = 1", nil, false)
+		require.NoError(t, err)
+	})
 }

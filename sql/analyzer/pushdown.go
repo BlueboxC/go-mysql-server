@@ -242,7 +242,7 @@ func transformPushdownSubqueryAliasFilters(ctx *sql.Context, a *Analyzer, n sql.
 			return transformFilterNode(n)
 		case *plan.JoinNode:
 			// Push the join's own ON condition into a derived table.
-			if n.JoinType().IsPhysical() || n.Filter == nil {
+			if !n.JoinType().IsInner() || n.JoinType().IsPhysical() || n.Filter == nil {
 				return n, transform.SameTree, nil
 			}
 			filterExpressions := expression.SplitConjunction(ctx, n.Filter)

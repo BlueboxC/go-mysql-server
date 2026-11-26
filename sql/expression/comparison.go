@@ -269,7 +269,7 @@ func (c *comparison) IsValueExpression(ctx *sql.Context) bool {
 		return false
 	}
 	// TODO: only allow comparisons between Integers, Floats, Decimals, Bits and Year for now
-	if !types.IsNumber(c.LeftChild.Type(ctx)) || !types.IsNumber(c.RightChild.Type(ctx)) {
+	if !types.IsComparableValueType(c.LeftChild.Type(ctx)) || !types.IsComparableValueType(c.RightChild.Type(ctx)) {
 		return false
 	}
 	return l.IsValueExpression(ctx) && r.IsValueExpression(ctx)
@@ -381,6 +381,7 @@ func castLeftAndRight(ctx *sql.Context, lTyp, rTyp sql.Type, left, right any) (a
 
 	if types.IsNumber(lTyp) || types.IsNumber(rTyp) {
 		if types.IsDecimal(lTyp) || types.IsDecimal(rTyp) {
+			// TODO: We need to set to the actual DECIMAL type
 			l, err := convertValue(ctx, left, ConvertToDecimal, lTyp, 0, 0)
 			if err != nil {
 				return nil, nil, nil, err
@@ -389,7 +390,22 @@ func castLeftAndRight(ctx *sql.Context, lTyp, rTyp sql.Type, left, right any) (a
 			if err != nil {
 				return nil, nil, nil, err
 			}
-			return l, r, types.InternalDecimalType, nil
+			var intDigits, scale uint8
+			if lDec, ok := lTyp.(sql.DecimalType); ok {
+				intDigits = max(intDigits, lDec.Precision()-lDec.Scale())
+				scale = max(scale, lDec.Scale())
+			}
+			if rDec, ok := rTyp.(sql.DecimalType); ok {
+				intDigits = max(intDigits, rDec.Precision()-rDec.Scale())
+				scale = max(scale, rDec.Scale())
+			}
+			prec := min(intDigits+scale, types.DecimalTypeMaxPrecision)
+			scale = min(scale, types.DecimalTypeMaxScale)
+			retDec, err := types.CreateDecimalType(prec, scale)
+			if err != nil {
+				return nil, nil, nil, err
+			}
+			return l, r, retDec, nil
 		}
 
 		if types.IsFloat(lTyp) || types.IsFloat(rTyp) {

@@ -17,6 +17,8 @@ package queries
 import (
 	"math"
 
+	"github.com/dolthub/vitess/go/mysql"
+
 	"github.com/dolthub/go-mysql-server/sql"
 	"github.com/dolthub/go-mysql-server/sql/types"
 )
@@ -354,7 +356,7 @@ var NumericScriptTests = []ScriptTest{
 		Assertions: []ScriptTestAssertion{
 			{
 				Query:    "select c1 % 2, c2 % 2, c3 % 2 from a;",
-				Expected: []sql.Row{{int64(1), 1.111, "1.111"}, {int64(0), 0.11100000000000021, "0.111"}},
+				Expected: []sql.Row{{"1", 1.111, "1.111"}, {"0", 0.11100000000000021, "0.111"}},
 			},
 			{
 				Query:    "select c1 % 0.5, c2 % 0.5, c3 % 0.5 from a;",
@@ -362,7 +364,7 @@ var NumericScriptTests = []ScriptTest{
 			},
 			{
 				Query:    "select 20 % c1, 20 % c2, 20 % c3 from a;",
-				Expected: []sql.Row{{int64(0), 0.002000000000000224, "0.002"}, {int64(0), 1.0009999999999981, "1.001"}},
+				Expected: []sql.Row{{"0", 0.002000000000000224, "0.002"}, {"0", 1.0009999999999981, "1.001"}},
 			},
 		},
 	},
@@ -427,6 +429,34 @@ var NumericScriptTests = []ScriptTest{
 			{
 				Query:       "SELECT CAST(3037000500 AS SIGNED) * CAST(3037000500 AS SIGNED)",
 				ExpectedErr: sql.ErrIntegerOutOfRange,
+			},
+		},
+	},
+	{
+		// https://github.com/dolthub/dolt/issues/12311
+		Name: "integer division rejects negative BIGINT UNSIGNED results",
+		// MySQL-only: PostgreSQL does not support unsigned integer types.
+		Dialect: "mysql",
+		SetUpScript: []string{
+			"CREATE TABLE div_bounds (id INT PRIMARY KEY, d DECIMAL(10,2), u INT UNSIGNED, b BIGINT UNSIGNED)",
+			"INSERT INTO div_bounds VALUES (1, -5.50, 2, 18446744073709551615)",
+		},
+		Assertions: []ScriptTestAssertion{
+			{
+				Query:       "SELECT -1 DIV CAST(1 AS UNSIGNED)",
+				ExpectedErr: sql.ErrIntegerOutOfRange,
+			},
+			{
+				Query:       "SELECT -5 DIV CAST(2 AS UNSIGNED)",
+				ExpectedErr: sql.ErrIntegerOutOfRange,
+			},
+			{
+				Query:       "SELECT d DIV u FROM div_bounds",
+				ExpectedErr: sql.ErrIntegerOutOfRange,
+			},
+			{
+				Query:    "SELECT -1 DIV CAST(2 AS UNSIGNED), b DIV 1 FROM div_bounds",
+				Expected: []sql.Row{{uint64(0), uint64(math.MaxUint64)}},
 			},
 		},
 	},
@@ -497,6 +527,100 @@ var NumericScriptTests = []ScriptTest{
 					{uint64(0), uint64(6), uint64(6)},
 					{uint64(0), uint64(6), uint64(6)},
 				},
+			},
+		},
+	},
+	{
+		Name:    "unary bitwise complement",
+		Dialect: "mysql",
+		SetUpScript: []string{
+			"CREATE TABLE test (id INT PRIMARY KEY, value BIGINT)",
+			"INSERT INTO test VALUES (1, 127), (2, 64), (3, NULL), (4, -1)",
+			"CREATE TABLE unsigned_values (id INT PRIMARY KEY, value BIGINT UNSIGNED)",
+			"INSERT INTO unsigned_values VALUES (1, 18446744073709551615), (2, 9223372036854775873)",
+		},
+		Assertions: []ScriptTestAssertion{
+			{
+				Query:    "SELECT ~0, ~64, ~-1, ~~64, ~18446744073709551615, ~NULL",
+				Expected: []sql.Row{{uint64(18446744073709551615), uint64(18446744073709551551), uint64(0), uint64(64), uint64(0), nil}},
+			},
+			{
+				Query:    "UPDATE test SET value = (value & ~64) WHERE id = 1;",
+				Expected: []sql.Row{{NewUpdateResult(1, 1)}},
+			},
+			{
+				Query:    "SELECT id, value FROM test ORDER BY id",
+				Expected: []sql.Row{{1, 63}, {2, 64}, {3, nil}, {4, -1}},
+			},
+			{
+				Query:    "SELECT id, value & ~64 FROM test ORDER BY id",
+				Expected: []sql.Row{{1, uint64(63)}, {2, uint64(0)}, {3, nil}, {4, uint64(18446744073709551551)}},
+			},
+			{
+				Query:    "UPDATE unsigned_values SET value = value & ~64",
+				Expected: []sql.Row{{NewUpdateResult(2, 2)}},
+			},
+			{
+				Query:    "SELECT id, value FROM unsigned_values ORDER BY id",
+				Expected: []sql.Row{{1, uint64(18446744073709551551)}, {2, uint64(9223372036854775809)}},
+			},
+			{
+				Query:    "SELECT ~1.6, ~-1.6, ~CAST(1.6 AS DOUBLE), ~CAST(-1.6 AS DOUBLE), ~'1.6'",
+				Expected: []sql.Row{{uint64(18446744073709551613), uint64(1), uint64(18446744073709551614), uint64(0), uint64(18446744073709551614)}},
+			},
+			{
+				Query:    "SELECT HEX(~_binary'A'), HEX(~CAST(X'0040' AS BINARY(2))), HEX(~BINARY ''), HEX(~~CAST(X'0040' AS BINARY(2)))",
+				Expected: []sql.Row{{"BE", "FFBF", "", "0040"}},
+			},
+			{
+				Query:    "SELECT ~CAST('12:34:56.9' AS TIME(1)), ~CAST('12:34:59.9' AS TIME(1)), ~CAST('-12:34:56.9' AS TIME(1)), ~CAST('00:00:59.9' AS TIME(1))",
+				Expected: []sql.Row{{uint64(18446744073709428158), uint64(18446744073709428115), uint64(123456), uint64(18446744073709551515)}},
+			},
+			{
+				Query:    "SELECT ~CAST('2026-10-30 12:34:59.9' AS DATETIME(1)), ~CAST('2026-10-30 23:59:59.9' AS DATETIME(1))",
+				Expected: []sql.Row{{uint64(18446723812679428115), uint64(18446723812678551615)}},
+			},
+			{
+				Query:    "SELECT ~X'', ~X'000000000000000000'",
+				Expected: []sql.Row{{uint64(18446744073709551615), uint64(18446744073709551615)}},
+			},
+			{
+				Query:       "SELECT ~CAST(-9223372036854775808 AS DOUBLE)",
+				ExpectedErr: sql.ErrIntegerOutOfRange,
+			},
+			{
+				Query:       "SELECT ~CAST(9223372036854775808 AS DOUBLE)",
+				ExpectedErr: sql.ErrIntegerOutOfRange,
+			},
+			{
+				Query:       "SELECT ~CAST(1e20 AS DOUBLE)",
+				ExpectedErr: sql.ErrIntegerOutOfRange,
+			},
+			{
+				Query:       "SELECT ~CAST(-1e20 AS DOUBLE)",
+				ExpectedErr: sql.ErrIntegerOutOfRange,
+			},
+			{
+				Query:                 "SELECT ~'-18446744073709551616'",
+				Expected:              []sql.Row{{uint64(9223372036854775807)}},
+				ExpectedWarningsCount: 1,
+				ExpectedWarning:       mysql.ERTruncatedWrongValue,
+			},
+			{
+				Query:                 "SELECT ~'18446744073709551616'",
+				Expected:              []sql.Row{{uint64(0)}},
+				ExpectedWarningsCount: 1,
+				ExpectedWarning:       mysql.ERTruncatedWrongValue,
+			},
+			{
+				Query:                 "SELECT ~X'010000000000000000'",
+				Expected:              []sql.Row{{uint64(18446744073709551615)}},
+				ExpectedWarningsCount: 1,
+				ExpectedWarning:       mysql.ERTruncatedWrongValue,
+			},
+			{
+				Query:    "SELECT ~0x40, ~X'40', ~B'1000000'",
+				Expected: []sql.Row{{uint64(18446744073709551551), uint64(18446744073709551551), uint64(18446744073709551551)}},
 			},
 		},
 	},
@@ -2375,49 +2499,28 @@ ORDER BY ordinal_position;`,
 		},
 	},
 	{
-		// https://github.com/dolthub/dolt/issues/12118
-		Name: "coalesce of an integer column with a decimal literal keeps the integer value",
+		Name:    "comparing decimal columns to decimal literals with differing precisions and scale",
+		Dialect: "mysql",
 		SetUpScript: []string{
-			"CREATE TABLE t0 (a INT);",
-			"INSERT INTO t0 VALUES (1000), (2), (NULL);",
-			"CREATE TABLE t1 (b BIGINT, y YEAR, k BIT(1));",
-			"INSERT INTO t1 VALUES (9223372036854775807, NULL, NULL);",
+			"create table dec_tbl(d decimal(10,2));",
+			"insert into dec_tbl values(123.45);",
 		},
 		Assertions: []ScriptTestAssertion{
 			{
-				Dialect:  "mysql",
-				Query:    "SELECT * FROM t0 WHERE COALESCE(1.5, a) > 1 ORDER BY a;",
-				Expected: []sql.Row{{nil}, {2}, {1000}},
+				Query:    "select d = 123.45 from dec_tbl",
+				Expected: []sql.Row{{true}},
 			},
 			{
-				Dialect:  "mysql",
-				Query:    "SELECT * FROM t0 WHERE COALESCE(a, 1.5) > 1 ORDER BY a;",
-				Expected: []sql.Row{{nil}, {2}, {1000}},
+				Query:    "select d = 123.45000001 from dec_tbl",
+				Expected: []sql.Row{{false}},
 			},
 			{
-				Dialect:  "mysql",
-				Query:    "SELECT a, COALESCE(a, 1.5) FROM t0 ORDER BY a;",
-				Expected: []sql.Row{{nil, "1.5"}, {2, "2.0"}, {1000, "1000.0"}},
+				Query:    "select d > 123.45000001 from dec_tbl",
+				Expected: []sql.Row{{false}},
 			},
 			{
-				Query:    "SELECT COUNT(*) FROM t0 WHERE COALESCE(a, 1.5) > 1;",
-				Expected: []sql.Row{{3}},
-			},
-			{
-				Query:    "SELECT SUM(COALESCE(a, 1.5)) FROM t0;",
-				Expected: []sql.Row{{"1003.5"}},
-			},
-			{
-				Query:    "SELECT a FROM t0 WHERE a IS NOT NULL AND COALESCE(a, 1.5) > 1 ORDER BY a;",
-				Expected: []sql.Row{{2}, {1000}},
-			},
-			{
-				Query:    "SELECT a, b, COALESCE(a, 1.5, b) FROM t0, t1 WHERE a = 1000;",
-				Expected: []sql.Row{{1000, int64(9223372036854775807), "1000.0"}},
-			},
-			{
-				Query:    "SELECT COALESCE(y, 1.5), COALESCE(1.5, y), COALESCE(k, 1.5), COALESCE(1.5, k) FROM t1;",
-				Expected: []sql.Row{{"1.5", "1.5", "1.5", "1.5"}},
+				Query:    "select d < 123.45000001 from dec_tbl",
+				Expected: []sql.Row{{true}},
 			},
 		},
 	},

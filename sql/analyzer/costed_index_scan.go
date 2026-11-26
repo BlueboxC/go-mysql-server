@@ -409,7 +409,7 @@ func getCostedIndexScan(
 		ma := c.idToExpr[indexScanId(id)]
 		matchAgainst, ok := ma.(*expression.MatchAgainst)
 		if !ok {
-			return nil, nil, nil, fmt.Errorf("Full-Text index found in filter with unknown expression: %T", ma)
+			return nil, nil, nil, nil
 		}
 		if matchAgainst.KeyCols.Type == fulltext.KeyType_None {
 			return nil, nil, nil, err
@@ -599,13 +599,6 @@ type indexCoster struct {
 // cost tries to build the lowest cardinality index scan for an expression
 // tree rooted at |f| on the index |idx| whose statistics are represented by |stat|.
 func (c *indexCoster) cost(ctx *sql.Context, f indexFilter, stat sql.Statistic, idx sql.Index, isCov bool) error {
-	if idx.IsFullText() {
-		match := fulltextConjunctForIndex(f, idx.ID())
-		if match == nil {
-			return nil
-		}
-		f = match
-	}
 	ordinals := ordinalsForStat(stat)
 
 	var newHist []sql.HistogramBucket
@@ -642,7 +635,7 @@ func (c *indexCoster) cost(ctx *sql.Context, f indexFilter, stat sql.Statistic, 
 		}
 
 	default:
-		panic("unreachable")
+		return fmt.Errorf("unhandled indexCoster type %T", f)
 	}
 
 	if newFds == nil {
@@ -652,28 +645,6 @@ func (c *indexCoster) cost(ctx *sql.Context, f indexFilter, stat sql.Statistic, 
 	c.updateBest(stat, newHist, newFds, filters, prefix, hasRange, isCov)
 
 	return nil
-}
-
-// A Full-Text lookup answers one MATCH predicate. Other conjuncts remain
-// residual filters; choosing only one branch of an OR would discard rows.
-func fulltextConjunctForIndex(f indexFilter, index string) *iScanLeaf {
-	var match *iScanLeaf
-	consider := func(leaf *iScanLeaf) {
-		if leaf.op == sql.IndexScanOpFulltextEq && leaf.fulltextIndex == index && (match == nil || leaf.id < match.id) {
-			match = leaf
-		}
-	}
-	switch filter := f.(type) {
-	case *iScanLeaf:
-		consider(filter)
-	case *iScanAnd:
-		for _, leaves := range filter.leafChildren {
-			for _, leaf := range leaves {
-				consider(leaf)
-			}
-		}
-	}
-	return match
 }
 
 func (c *indexCoster) updateBest(s sql.Statistic, hist []sql.HistogramBucket, fds *sql.FuncDepSet, filters sets.FastIntSet, prefix int, hasRange, isCov bool) {
@@ -1374,6 +1345,7 @@ func (b *indexScanRangeBuilder) rangeBuildDefaultLeaf(bb *sql.MySQLIndexBuilder,
 			bb.Equals(b.ctx, name, f.litType, f.litValue)
 		}
 	default:
+		// TODO: replace panic with error
 		panic(fmt.Sprintf("unknown IndexScanOp: %d", f.Op()))
 	}
 }
@@ -1548,6 +1520,7 @@ func formatIndexFilterRec(b *strings.Builder, nesting int, f indexFilter) {
 		}
 
 	default:
+		// TODO: replace panic with error
 		panic(fmt.Sprintf("unknown indexFilter type :%T", f))
 	}
 }
@@ -1595,9 +1568,6 @@ func (c *indexCoster) costIndexScanAnd(ctx *sql.Context, filter *iScanAnd, s sql
 	for _, c := range s.Columns() {
 		if colFilters, ok := filter.leafChildren[c]; ok {
 			for _, f := range colFilters {
-				if f.op == sql.IndexScanOpFulltextEq {
-					continue
-				}
 				conj.add(ctx, f)
 			}
 		}
@@ -1685,6 +1655,11 @@ func (c *indexCoster) costIndexScanLeaf(ctx *sql.Context, filter *iScanLeaf, s s
 	key := strings.ToLower(filter.name)
 	ord, ok := ordinals[key]
 	if !ok {
+		return nil, nil, false, 0, nil
+	}
+
+	// TODO: Handle spatial indexes as well here?
+	if idx.IsFullText() && filter.op != sql.IndexScanOpFulltextEq {
 		return nil, nil, false, 0, nil
 	}
 

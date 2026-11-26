@@ -1205,6 +1205,139 @@ var AggregationScriptTests = []ScriptTest{
 			},
 		},
 	},
+	{
+		Name: "DISTINCT treats decimals with a different scale as equal",
+		SetUpScript: []string{
+			"CREATE TABLE t (id INT PRIMARY KEY, a DECIMAL(5,1), b DECIMAL(5,2));",
+			"INSERT INTO t VALUES (1, 1.0, 1.00), (2, 2.5, 2.50), (3, 1.0, 1.00), (4, NULL, -0.00);",
+		},
+		Assertions: []ScriptTestAssertion{
+			{
+				Query:    "SELECT COUNT(*) FROM (SELECT DISTINCT CASE WHEN id = 1 THEN a ELSE b END AS x FROM t) s;",
+				Expected: []sql.Row{{3}},
+			},
+			{
+				Query:    "SELECT COUNT(*) FROM (SELECT DISTINCT CASE WHEN id = 4 THEN -0.0 ELSE 0.00 END AS x FROM t) s;",
+				Expected: []sql.Row{{1}},
+			},
+		},
+	},
+	{
+		Name: "COUNT(1) and COUNT(*) in the same select",
+		SetUpScript: []string{
+			"CREATE TABLE count_t (id INT PRIMARY KEY, c VARCHAR(10));",
+			"INSERT INTO count_t VALUES (1, 'a'), (2, 'b'), (3, 'a');",
+		},
+		Assertions: []ScriptTestAssertion{
+			{
+				Query:    "SELECT COUNT(1), COUNT(*) FROM count_t;",
+				Expected: []sql.Row{{3, 3}},
+			},
+			{
+				Query:    "SELECT COUNT(*), COUNT(*) FROM count_t;",
+				Expected: []sql.Row{{3, 3}},
+			},
+			{
+				Query:    "SELECT COUNT(1), COUNT(1) FROM count_t;",
+				Expected: []sql.Row{{3, 3}},
+			},
+			{
+				Query:    "SELECT c, COUNT(1), COUNT(*) FROM count_t GROUP BY c ORDER BY c;",
+				Expected: []sql.Row{{"a", 2, 2}, {"b", 1, 1}},
+			},
+			{
+				Query:    "SELECT COUNT(1) AS n, COUNT(*) FROM count_t WHERE id > 1;",
+				Expected: []sql.Row{{2, 2}},
+			},
+			{
+				Query:       "SELECT id AS x, x AS y FROM count_t;",
+				ExpectedErr: sql.ErrMisusedAlias,
+			},
+		},
+	},
+	{
+		// https://github.com/dolthub/dolt/issues/12500
+		Name: "derived table with bare count star and outer filter",
+		SetUpScript: []string{
+			"CREATE TABLE t (id INT PRIMARY KEY);",
+			"CREATE TABLE t2 (id INT PRIMARY KEY);",
+			"INSERT INTO t2 VALUES (1), (2);",
+		},
+		Assertions: []ScriptTestAssertion{
+			{
+				Query:    "SELECT * FROM (SELECT COUNT(*) AS c FROM t) sub WHERE c = 0;",
+				Expected: []sql.Row{{0}},
+			},
+			{
+				Query:    "SELECT * FROM (SELECT COUNT(*) AS c FROM t) sub WHERE sub.c = 0;",
+				Expected: []sql.Row{{0}},
+			},
+			{
+				Query:    "SELECT * FROM (SELECT COUNT(*) AS c FROM t) sub WHERE c = 1;",
+				Expected: []sql.Row{},
+			},
+			{
+				Query:    "SELECT c FROM (SELECT COUNT(*) AS c FROM t) sub WHERE c = 0;",
+				Expected: []sql.Row{{0}},
+			},
+			{
+				Query:    "SELECT * FROM (SELECT COUNT(*) FROM t) sub(c) WHERE c = 0;",
+				Expected: []sql.Row{{0}},
+			},
+			{
+				Query:    "SELECT * FROM (SELECT COUNT(*) AS c FROM t2) sub WHERE c = 2;",
+				Expected: []sql.Row{{2}},
+			},
+			{
+				Query:    "SELECT * FROM (SELECT COUNT(*) AS c FROM t2) sub WHERE c = 0;",
+				Expected: []sql.Row{},
+			},
+			{
+				Query:    "SELECT sub1.c, sub2.c FROM (SELECT COUNT(*) AS c FROM t) sub1 CROSS JOIN (SELECT COUNT(*) AS c FROM t2) sub2 WHERE sub1.c = 0 AND sub2.c = 2;",
+				Expected: []sql.Row{{0, 2}},
+			},
+			{
+				Query:    "SELECT COUNT(*) FROM (SELECT COUNT(*) AS c FROM t) sub WHERE c = 0;",
+				Expected: []sql.Row{{1}},
+			},
+			{
+				Query:    "SELECT * FROM (SELECT COUNT(1) AS c FROM t) sub WHERE c = 0;",
+				Expected: []sql.Row{{0}},
+			},
+			{
+				Query:    "SELECT * FROM (SELECT COUNT(id) AS c FROM t) sub WHERE c = 0;",
+				Expected: []sql.Row{{0}},
+			},
+			{
+				Query:    "WITH sub AS (SELECT COUNT(*) AS c FROM t) SELECT 1 FROM sub WHERE c = 0;",
+				Expected: []sql.Row{{1}},
+			},
+			{
+				Query:    "WITH sub(c) AS (SELECT COUNT(*) FROM t) SELECT c FROM sub WHERE c = 0;",
+				Expected: []sql.Row{{0}},
+			},
+			{
+				Query:    "SELECT * FROM (SELECT COUNT(*) AS c FROM t) sub;",
+				Expected: []sql.Row{{0}},
+			},
+			{
+				Query:    "SELECT * FROM (SELECT COUNT(*) AS c FROM t WHERE id >= 0) sub WHERE c = 0;",
+				Expected: []sql.Row{{0}},
+			},
+			{
+				Query:    "SELECT * FROM (SELECT COUNT(*) AS c FROM t GROUP BY id) sub WHERE c = 0;",
+				Expected: []sql.Row{},
+			},
+			{
+				Query:    "SELECT * FROM (SELECT MAX(id) AS m FROM t) sub WHERE m IS NULL;",
+				Expected: []sql.Row{{nil}},
+			},
+			{
+				Query:    "SELECT 1 FROM t HAVING COUNT(*) = 0;",
+				Expected: []sql.Row{{1}},
+			},
+		},
+	},
 }
 
 var GroupByScriptTests = []ScriptTest{

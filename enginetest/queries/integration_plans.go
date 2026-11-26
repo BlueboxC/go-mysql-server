@@ -159,19 +159,19 @@ WHERE
 			"                 └─ Filter\n" +
 			"                     ├─ AND\n" +
 			"                     │   ├─ Eq\n" +
-			"                     │   │   ├─ TTDPM:2!null\n" +
+			"                     │   │   ├─ TTDPM:2\n" +
 			"                     │   │   └─ 0 (bigint)\n" +
 			"                     │   └─ GreaterThan\n" +
 			"                     │       ├─ FBSRS:3!null\n" +
 			"                     │       └─ 0 (tinyint)\n" +
 			"                     └─ Project\n" +
-			"                         ├─ columns: [ccefl.ZH72S:3->ZH72S:0, count(ccefl.zh72s):0!null->JTOA7:0, min(ccefl.wgbrl):1!null->TTDPM:0, sum(ccefl.wgbrl):2!null->FBSRS:0]\n" +
+			"                         ├─ columns: [ccefl.ZH72S:3->ZH72S:0, count(ccefl.zh72s):0!null->JTOA7:0, min(ccefl.wgbrl):1->TTDPM:0, sum(ccefl.wgbrl):2!null->FBSRS:0]\n" +
 			"                         └─ Having\n" +
 			"                             ├─ GreaterThan\n" +
 			"                             │   ├─ JTOA7:5!null\n" +
 			"                             │   └─ 1 (bigint)\n" +
 			"                             └─ Project\n" +
-			"                                 ├─ columns: [count(ccefl.zh72s):0!null, min(ccefl.wgbrl):1!null, sum(ccefl.wgbrl):2!null, ccefl.ZH72S:3, ccefl.ZH72S:3->ZH72S:0, count(ccefl.zh72s):0!null->JTOA7:0, min(ccefl.wgbrl):1!null->TTDPM:0, sum(ccefl.wgbrl):2!null->FBSRS:0]\n" +
+			"                                 ├─ columns: [count(ccefl.zh72s):0!null, min(ccefl.wgbrl):1, sum(ccefl.wgbrl):2!null, ccefl.ZH72S:3, ccefl.ZH72S:3->ZH72S:0, count(ccefl.zh72s):0!null->JTOA7:0, min(ccefl.wgbrl):1->TTDPM:0, sum(ccefl.wgbrl):2!null->FBSRS:0]\n" +
 			"                                 └─ GroupBy\n" +
 			"                                     ├─ select: COUNT(ccefl.ZH72S:1), MIN(ccefl.WGBRL:2), SUM(ccefl.WGBRL:2), ccefl.ZH72S:1\n" +
 			"                                     ├─ group: ccefl.ZH72S:1\n" +
@@ -827,9 +827,6 @@ WHERE
 			"         │   ├─ tizhk.id:1!null\n" +
 			"         │   └─ hddvb.ETPQV:11\n" +
 			"         ├─ LookupJoin\n" +
-			"         │   ├─ Eq\n" +
-			"         │   │   ├─ tizhk.id:1!null\n" +
-			"         │   │   └─ tizhk_1.id:0!null\n" +
 			"         │   ├─ Distinct\n" +
 			"         │   │   └─ Project\n" +
 			"         │   │       ├─ columns: [tizhk_1.id:17!null]\n" +
@@ -910,7 +907,6 @@ WHERE
 			"     └─ LeftOuterHashJoinExcludingNulls (estimated cost=8539.020 rows=5101)\n" +
 			"         ├─ (tizhk.id = hddvb.ETPQV)\n" +
 			"         ├─ LookupJoin (estimated cost=17102.981 rows=5101)\n" +
-			"         │   ├─ (tizhk.id = tizhk_1.id)\n" +
 			"         │   ├─ Distinct\n" +
 			"         │   │   └─ Project\n" +
 			"         │   │       ├─ columns: [tizhk_1.id]\n" +
@@ -960,7 +956,6 @@ WHERE
 			"     └─ LeftOuterHashJoinExcludingNulls (estimated cost=8539.020 rows=5101) (actual rows=0 loops=1)\n" +
 			"         ├─ (tizhk.id = hddvb.ETPQV)\n" +
 			"         ├─ LookupJoin (estimated cost=17102.981 rows=5101) (actual rows=0 loops=1)\n" +
-			"         │   ├─ (tizhk.id = tizhk_1.id)\n" +
 			"         │   ├─ Distinct\n" +
 			"         │   │   └─ Project\n" +
 			"         │   │       ├─ columns: [tizhk_1.id]\n" +
@@ -1043,9 +1038,6 @@ WHERE
 			"         │   ├─ tizhk.id:1!null\n" +
 			"         │   └─ hddvb.ETPQV:11\n" +
 			"         ├─ LookupJoin\n" +
-			"         │   ├─ Eq\n" +
-			"         │   │   ├─ tizhk.id:1!null\n" +
-			"         │   │   └─ tizhk_1.id:0!null\n" +
 			"         │   ├─ Distinct\n" +
 			"         │   │   └─ Project\n" +
 			"         │   │       ├─ columns: [tizhk_1.id:17!null]\n" +
@@ -1126,7 +1118,6 @@ WHERE
 			"     └─ LeftOuterHashJoinExcludingNulls (estimated cost=8539.020 rows=5101)\n" +
 			"         ├─ (tizhk.id = hddvb.ETPQV)\n" +
 			"         ├─ LookupJoin (estimated cost=17102.981 rows=5101)\n" +
-			"         │   ├─ (tizhk.id = tizhk_1.id)\n" +
 			"         │   ├─ Distinct\n" +
 			"         │   │   └─ Project\n" +
 			"         │   │       ├─ columns: [tizhk_1.id]\n" +
@@ -1176,7 +1167,6 @@ WHERE
 			"     └─ LeftOuterHashJoinExcludingNulls (estimated cost=8539.020 rows=5101) (actual rows=0 loops=1)\n" +
 			"         ├─ (tizhk.id = hddvb.ETPQV)\n" +
 			"         ├─ LookupJoin (estimated cost=17102.981 rows=5101) (actual rows=0 loops=1)\n" +
-			"         │   ├─ (tizhk.id = tizhk_1.id)\n" +
 			"         │   ├─ Distinct\n" +
 			"         │   │   └─ Project\n" +
 			"         │   │       ├─ columns: [tizhk_1.id]\n" +
@@ -1286,19 +1276,19 @@ WHERE
 			"                 └─ Filter\n" +
 			"                     ├─ AND\n" +
 			"                     │   ├─ Eq\n" +
-			"                     │   │   ├─ BADTB:2!null\n" +
+			"                     │   │   ├─ BADTB:2\n" +
 			"                     │   │   └─ 0 (bigint)\n" +
 			"                     │   └─ GreaterThan\n" +
 			"                     │       ├─ FLHXH:3!null\n" +
 			"                     │       └─ 0 (tinyint)\n" +
 			"                     └─ Project\n" +
-			"                         ├─ columns: [wooj5.ZH72S:3->ZH72S:0, count(wooj5.zh72s):0!null->JTOA7:0, min(wooj5.lea4j):1!null->BADTB:0, sum(wooj5.lea4j):2!null->FLHXH:0]\n" +
+			"                         ├─ columns: [wooj5.ZH72S:3->ZH72S:0, count(wooj5.zh72s):0!null->JTOA7:0, min(wooj5.lea4j):1->BADTB:0, sum(wooj5.lea4j):2!null->FLHXH:0]\n" +
 			"                         └─ Having\n" +
 			"                             ├─ GreaterThan\n" +
 			"                             │   ├─ JTOA7:5!null\n" +
 			"                             │   └─ 1 (bigint)\n" +
 			"                             └─ Project\n" +
-			"                                 ├─ columns: [count(wooj5.zh72s):0!null, min(wooj5.lea4j):1!null, sum(wooj5.lea4j):2!null, wooj5.ZH72S:3, wooj5.ZH72S:3->ZH72S:0, count(wooj5.zh72s):0!null->JTOA7:0, min(wooj5.lea4j):1!null->BADTB:0, sum(wooj5.lea4j):2!null->FLHXH:0]\n" +
+			"                                 ├─ columns: [count(wooj5.zh72s):0!null, min(wooj5.lea4j):1, sum(wooj5.lea4j):2!null, wooj5.ZH72S:3, wooj5.ZH72S:3->ZH72S:0, count(wooj5.zh72s):0!null->JTOA7:0, min(wooj5.lea4j):1->BADTB:0, sum(wooj5.lea4j):2!null->FLHXH:0]\n" +
 			"                                 └─ GroupBy\n" +
 			"                                     ├─ select: COUNT(wooj5.ZH72S:1), MIN(wooj5.LEA4J:2), SUM(wooj5.LEA4J:2), wooj5.ZH72S:1\n" +
 			"                                     ├─ group: wooj5.ZH72S:1\n" +
@@ -3285,19 +3275,19 @@ WHERE
 			"                 └─ Filter\n" +
 			"                     ├─ AND\n" +
 			"                     │   ├─ Eq\n" +
-			"                     │   │   ├─ B4OVH:2!null\n" +
+			"                     │   │   ├─ B4OVH:2\n" +
 			"                     │   │   └─ 0 (bigint)\n" +
 			"                     │   └─ GreaterThan\n" +
 			"                     │       ├─ R5CKX:3!null\n" +
 			"                     │       └─ 0 (tinyint)\n" +
 			"                     └─ Project\n" +
-			"                         ├─ columns: [tq57w.ZH72S:3->ZH72S:0, count(tq57w.zh72s):0!null->JTOA7:0, min(tq57w.tj66d):1!null->B4OVH:0, sum(tq57w.tj66d):2!null->R5CKX:0]\n" +
+			"                         ├─ columns: [tq57w.ZH72S:3->ZH72S:0, count(tq57w.zh72s):0!null->JTOA7:0, min(tq57w.tj66d):1->B4OVH:0, sum(tq57w.tj66d):2!null->R5CKX:0]\n" +
 			"                         └─ Having\n" +
 			"                             ├─ GreaterThan\n" +
 			"                             │   ├─ JTOA7:5!null\n" +
 			"                             │   └─ 1 (bigint)\n" +
 			"                             └─ Project\n" +
-			"                                 ├─ columns: [count(tq57w.zh72s):0!null, min(tq57w.tj66d):1!null, sum(tq57w.tj66d):2!null, tq57w.ZH72S:3, tq57w.ZH72S:3->ZH72S:0, count(tq57w.zh72s):0!null->JTOA7:0, min(tq57w.tj66d):1!null->B4OVH:0, sum(tq57w.tj66d):2!null->R5CKX:0]\n" +
+			"                                 ├─ columns: [count(tq57w.zh72s):0!null, min(tq57w.tj66d):1, sum(tq57w.tj66d):2!null, tq57w.ZH72S:3, tq57w.ZH72S:3->ZH72S:0, count(tq57w.zh72s):0!null->JTOA7:0, min(tq57w.tj66d):1->B4OVH:0, sum(tq57w.tj66d):2!null->R5CKX:0]\n" +
 			"                                 └─ GroupBy\n" +
 			"                                     ├─ select: COUNT(tq57w.ZH72S:1), MIN(tq57w.TJ66D:2), SUM(tq57w.TJ66D:2), tq57w.ZH72S:1\n" +
 			"                                     ├─ group: tq57w.ZH72S:1\n" +
@@ -6316,19 +6306,19 @@ WHERE
 		ExpectedPlan: "Project\n" +
 			" ├─ columns: [count(1):0!null->COUNT(*):0]\n" +
 			" └─ Project\n" +
-			"     ├─ columns: [NOXN3.COUNT(1):0!null->COUNT(1):0]\n" +
+			"     ├─ columns: [NOXN3.COUNT(1):0!null]\n" +
 			"     └─ table_count(NOXN3) as COUNT(1)\n" +
 			"",
 		ExpectedEstimates: "Project\n" +
 			" ├─ columns: [count(1) as `COUNT(*)`]\n" +
 			" └─ Project\n" +
-			"     ├─ columns: [NOXN3.COUNT(1) as `COUNT(1)`]\n" +
+			"     ├─ columns: [NOXN3.COUNT(1)]\n" +
 			"     └─ table_count(NOXN3) as COUNT(1)\n" +
 			"",
 		ExpectedAnalysis: "Project\n" +
 			" ├─ columns: [count(1) as `COUNT(*)`]\n" +
 			" └─ Project\n" +
-			"     ├─ columns: [NOXN3.COUNT(1) as `COUNT(1)`]\n" +
+			"     ├─ columns: [NOXN3.COUNT(1)]\n" +
 			"     └─ table_count(NOXN3) as COUNT(1)\n" +
 			"",
 	},
@@ -9215,8 +9205,8 @@ WHERE
 	   ORDER BY nd.T722E ASC) YZXYP`,
 		ExpectedPlan: "Project\n" +
 			" ├─ columns: [CASE  WHEN NOT\n" +
-			" │   └─ yzxyp.Z35GY:1!null IS NULL\n" +
-			" │   THEN yzxyp.Z35GY:1!null ELSE -1 (tinyint) END->FMSOH:0]\n" +
+			" │   └─ yzxyp.Z35GY:1 IS NULL\n" +
+			" │   THEN yzxyp.Z35GY:1 ELSE -1 (tinyint) END->FMSOH:0]\n" +
 			" └─ SubqueryAlias\n" +
 			"     ├─ name: yzxyp\n" +
 			"     ├─ outerVisibility: false\n" +
@@ -9225,7 +9215,7 @@ WHERE
 			"     ├─ colSet: (33,34)\n" +
 			"     ├─ tableId: 5\n" +
 			"     └─ Project\n" +
-			"         ├─ columns: [nd.T722E:0!null, fc.Z35GY:2!null]\n" +
+			"         ├─ columns: [nd.T722E:0!null, fc.Z35GY:2]\n" +
 			"         └─ Sort(nd.T722E:0!null ASC nullsFirst)\n" +
 			"             └─ LeftOuterHashJoin\n" +
 			"                 ├─ Eq\n" +
@@ -9257,7 +9247,7 @@ WHERE
 			"                             ├─ colSet: (31,32)\n" +
 			"                             ├─ tableId: 4\n" +
 			"                             └─ Project\n" +
-			"                                 ├─ columns: [amyxq.LUEVY:1!null->ZPAIK:0, max(amyxq.z35gy):0!null->Z35GY:0]\n" +
+			"                                 ├─ columns: [amyxq.LUEVY:1!null->ZPAIK:0, max(amyxq.z35gy):0->Z35GY:0]\n" +
 			"                                 └─ GroupBy\n" +
 			"                                     ├─ select: MAX(amyxq.Z35GY:1!null), amyxq.LUEVY:0!null\n" +
 			"                                     ├─ group: amyxq.luevy:0!null\n" +
@@ -10740,14 +10730,11 @@ WHERE
 			" │                   └─ Window\n" +
 			" │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			" │                       ├─ noxn3.id:34!null\n" +
-			" │                       └─ IndexedTableAccess(NOXN3)\n" +
-			" │                           ├─ index: [NOXN3.id]\n" +
-			" │                           ├─ keys: [mjr3d.QNI57:9]\n" +
+			" │                       └─ Table\n" +
+			" │                           ├─ name: NOXN3\n" +
+			" │                           ├─ columns: [id]\n" +
 			" │                           ├─ colSet: (1)\n" +
-			" │                           ├─ tableId: 1\n" +
-			" │                           └─ Table\n" +
-			" │                               ├─ name: NOXN3\n" +
-			" │                               └─ columns: [id]\n" +
+			" │                           └─ tableId: 1\n" +
 			" │   WHEN NOT\n" +
 			" │   └─ mjr3d.TDEIU:10 IS NULL\n" +
 			" │   THEN Subquery\n" +
@@ -10771,14 +10758,11 @@ WHERE
 			" │                   └─ Window\n" +
 			" │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			" │                       ├─ noxn3.id:34!null\n" +
-			" │                       └─ IndexedTableAccess(NOXN3)\n" +
-			" │                           ├─ index: [NOXN3.id]\n" +
-			" │                           ├─ keys: [mjr3d.TDEIU:10]\n" +
+			" │                       └─ Table\n" +
+			" │                           ├─ name: NOXN3\n" +
+			" │                           ├─ columns: [id]\n" +
 			" │                           ├─ colSet: (1)\n" +
-			" │                           ├─ tableId: 1\n" +
-			" │                           └─ Table\n" +
-			" │                               ├─ name: NOXN3\n" +
-			" │                               └─ columns: [id]\n" +
+			" │                           └─ tableId: 1\n" +
 			" │   END->M6T2N:0, mjr3d.GE5EL:4->GE5EL:0, mjr3d.F7A4Q:5->F7A4Q:0, mjr3d.CC4AX:7->CC4AX:0, mjr3d.SL76B:8!null->SL76B:0, aac.BTXC5:25->YEBDJ:0, mjr3d.PSMU6:2!null]\n" +
 			" └─ Project\n" +
 			"     ├─ columns: [mjr3d.FJDP5:0!null, mjr3d.BJUF2:1!null, mjr3d.PSMU6:2!null, mjr3d.M22QN:3!null, mjr3d.GE5EL:4, mjr3d.F7A4Q:5, mjr3d.ESFVY:6!null, mjr3d.CC4AX:7, mjr3d.SL76B:8!null, mjr3d.QNI57:9, mjr3d.TDEIU:10, sn.id:11!null, sn.BRQP2:12!null, sn.FFTBJ:13!null, sn.A7XO2:14, sn.KBO7R:15!null, sn.ECDKM:16, sn.NUMK2:17!null, sn.LETOE:18!null, sn.YKSSU:19, sn.FHCYT:20, mf.FTQLQ:21!null, mf.LUEVY:22!null, mf.M22QN:23!null, aac.id:24!null, aac.BTXC5:25, aac.FHCYT:26, mf.FTQLQ:21!null->T4IBQ:0, CASE  WHEN NOT\n" +
@@ -10804,14 +10788,11 @@ WHERE
 			"     │                   └─ Window\n" +
 			"     │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"     │                       ├─ noxn3.id:27!null\n" +
-			"     │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"     │                           ├─ index: [NOXN3.id]\n" +
-			"     │                           ├─ keys: [mjr3d.QNI57:9]\n" +
+			"     │                       └─ Table\n" +
+			"     │                           ├─ name: NOXN3\n" +
+			"     │                           ├─ columns: [id]\n" +
 			"     │                           ├─ colSet: (1)\n" +
-			"     │                           ├─ tableId: 1\n" +
-			"     │                           └─ Table\n" +
-			"     │                               ├─ name: NOXN3\n" +
-			"     │                               └─ columns: [id]\n" +
+			"     │                           └─ tableId: 1\n" +
 			"     │   WHEN NOT\n" +
 			"     │   └─ mjr3d.TDEIU:10 IS NULL\n" +
 			"     │   THEN Subquery\n" +
@@ -10835,14 +10816,11 @@ WHERE
 			"     │                   └─ Window\n" +
 			"     │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"     │                       ├─ noxn3.id:27!null\n" +
-			"     │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"     │                           ├─ index: [NOXN3.id]\n" +
-			"     │                           ├─ keys: [mjr3d.TDEIU:10]\n" +
+			"     │                       └─ Table\n" +
+			"     │                           ├─ name: NOXN3\n" +
+			"     │                           ├─ columns: [id]\n" +
 			"     │                           ├─ colSet: (1)\n" +
-			"     │                           ├─ tableId: 1\n" +
-			"     │                           └─ Table\n" +
-			"     │                               ├─ name: NOXN3\n" +
-			"     │                               └─ columns: [id]\n" +
+			"     │                           └─ tableId: 1\n" +
 			"     │   END->M6T2N:0, mjr3d.GE5EL:4->GE5EL:0, mjr3d.F7A4Q:5->F7A4Q:0, mjr3d.CC4AX:7->CC4AX:0, mjr3d.SL76B:8!null->SL76B:0, aac.BTXC5:25->YEBDJ:0]\n" +
 			"     └─ HashJoin\n" +
 			"         ├─ AND\n" +
@@ -11394,10 +11372,9 @@ WHERE
 			" │               └─ Project\n" +
 			" │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			" │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			" │                       └─ IndexedTableAccess(NOXN3)\n" +
-			" │                           ├─ index: [NOXN3.id]\n" +
-			" │                           ├─ columns: [id]\n" +
-			" │                           └─ keys: mjr3d.QNI57\n" +
+			" │                       └─ Table\n" +
+			" │                           ├─ name: NOXN3\n" +
+			" │                           └─ columns: [id]\n" +
 			" │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			" │   ├─ cacheable: false\n" +
 			" │   └─ Project\n" +
@@ -11414,10 +11391,9 @@ WHERE
 			" │               └─ Project\n" +
 			" │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			" │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			" │                       └─ IndexedTableAccess(NOXN3)\n" +
-			" │                           ├─ index: [NOXN3.id]\n" +
-			" │                           ├─ columns: [id]\n" +
-			" │                           └─ keys: mjr3d.TDEIU\n" +
+			" │                       └─ Table\n" +
+			" │                           ├─ name: NOXN3\n" +
+			" │                           └─ columns: [id]\n" +
 			" │   END as M6T2N, mjr3d.GE5EL as GE5EL, mjr3d.F7A4Q as F7A4Q, mjr3d.CC4AX as CC4AX, mjr3d.SL76B as SL76B, aac.BTXC5 as YEBDJ, mjr3d.PSMU6]\n" +
 			" └─ Project\n" +
 			"     ├─ columns: [mjr3d.FJDP5, mjr3d.BJUF2, mjr3d.PSMU6, mjr3d.M22QN, mjr3d.GE5EL, mjr3d.F7A4Q, mjr3d.ESFVY, mjr3d.CC4AX, mjr3d.SL76B, mjr3d.QNI57, mjr3d.TDEIU, sn.id, sn.BRQP2, sn.FFTBJ, sn.A7XO2, sn.KBO7R, sn.ECDKM, sn.NUMK2, sn.LETOE, sn.YKSSU, sn.FHCYT, mf.FTQLQ, mf.LUEVY, mf.M22QN, aac.id, aac.BTXC5, aac.FHCYT, mf.FTQLQ as T4IBQ, CASE  WHEN (NOT(mjr3d.QNI57 IS NULL)) THEN Subquery\n" +
@@ -11436,10 +11412,9 @@ WHERE
 			"     │               └─ Project\n" +
 			"     │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"     │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"     │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"     │                           ├─ index: [NOXN3.id]\n" +
-			"     │                           ├─ columns: [id]\n" +
-			"     │                           └─ keys: mjr3d.QNI57\n" +
+			"     │                       └─ Table\n" +
+			"     │                           ├─ name: NOXN3\n" +
+			"     │                           └─ columns: [id]\n" +
 			"     │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"     │   ├─ cacheable: false\n" +
 			"     │   └─ Project\n" +
@@ -11456,10 +11431,9 @@ WHERE
 			"     │               └─ Project\n" +
 			"     │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"     │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"     │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"     │                           ├─ index: [NOXN3.id]\n" +
-			"     │                           ├─ columns: [id]\n" +
-			"     │                           └─ keys: mjr3d.TDEIU\n" +
+			"     │                       └─ Table\n" +
+			"     │                           ├─ name: NOXN3\n" +
+			"     │                           └─ columns: [id]\n" +
 			"     │   END as M6T2N, mjr3d.GE5EL as GE5EL, mjr3d.F7A4Q as F7A4Q, mjr3d.CC4AX as CC4AX, mjr3d.SL76B as SL76B, aac.BTXC5 as YEBDJ]\n" +
 			"     └─ HashJoin (estimated cost=427.500 rows=125)\n" +
 			"         ├─ (((mf.LUEVY = sn.BRQP2) AND (mf.M22QN = mjr3d.M22QN)) AND (aac.id = mjr3d.M22QN))\n" +
@@ -11750,10 +11724,9 @@ WHERE
 			" │               └─ Project\n" +
 			" │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			" │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			" │                       └─ IndexedTableAccess(NOXN3)\n" +
-			" │                           ├─ index: [NOXN3.id]\n" +
-			" │                           ├─ columns: [id]\n" +
-			" │                           └─ keys: mjr3d.QNI57\n" +
+			" │                       └─ Table\n" +
+			" │                           ├─ name: NOXN3\n" +
+			" │                           └─ columns: [id]\n" +
 			" │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			" │   ├─ cacheable: false\n" +
 			" │   └─ Project\n" +
@@ -11770,10 +11743,9 @@ WHERE
 			" │               └─ Project\n" +
 			" │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			" │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			" │                       └─ IndexedTableAccess(NOXN3)\n" +
-			" │                           ├─ index: [NOXN3.id]\n" +
-			" │                           ├─ columns: [id]\n" +
-			" │                           └─ keys: mjr3d.TDEIU\n" +
+			" │                       └─ Table\n" +
+			" │                           ├─ name: NOXN3\n" +
+			" │                           └─ columns: [id]\n" +
 			" │   END as M6T2N, mjr3d.GE5EL as GE5EL, mjr3d.F7A4Q as F7A4Q, mjr3d.CC4AX as CC4AX, mjr3d.SL76B as SL76B, aac.BTXC5 as YEBDJ, mjr3d.PSMU6]\n" +
 			" └─ Project\n" +
 			"     ├─ columns: [mjr3d.FJDP5, mjr3d.BJUF2, mjr3d.PSMU6, mjr3d.M22QN, mjr3d.GE5EL, mjr3d.F7A4Q, mjr3d.ESFVY, mjr3d.CC4AX, mjr3d.SL76B, mjr3d.QNI57, mjr3d.TDEIU, sn.id, sn.BRQP2, sn.FFTBJ, sn.A7XO2, sn.KBO7R, sn.ECDKM, sn.NUMK2, sn.LETOE, sn.YKSSU, sn.FHCYT, mf.FTQLQ, mf.LUEVY, mf.M22QN, aac.id, aac.BTXC5, aac.FHCYT, mf.FTQLQ as T4IBQ, CASE  WHEN (NOT(mjr3d.QNI57 IS NULL)) THEN Subquery\n" +
@@ -11792,10 +11764,9 @@ WHERE
 			"     │               └─ Project\n" +
 			"     │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"     │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"     │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"     │                           ├─ index: [NOXN3.id]\n" +
-			"     │                           ├─ columns: [id]\n" +
-			"     │                           └─ keys: mjr3d.QNI57\n" +
+			"     │                       └─ Table\n" +
+			"     │                           ├─ name: NOXN3\n" +
+			"     │                           └─ columns: [id]\n" +
 			"     │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"     │   ├─ cacheable: false\n" +
 			"     │   └─ Project\n" +
@@ -11812,10 +11783,9 @@ WHERE
 			"     │               └─ Project\n" +
 			"     │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"     │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"     │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"     │                           ├─ index: [NOXN3.id]\n" +
-			"     │                           ├─ columns: [id]\n" +
-			"     │                           └─ keys: mjr3d.TDEIU\n" +
+			"     │                       └─ Table\n" +
+			"     │                           ├─ name: NOXN3\n" +
+			"     │                           └─ columns: [id]\n" +
 			"     │   END as M6T2N, mjr3d.GE5EL as GE5EL, mjr3d.F7A4Q as F7A4Q, mjr3d.CC4AX as CC4AX, mjr3d.SL76B as SL76B, aac.BTXC5 as YEBDJ]\n" +
 			"     └─ HashJoin (estimated cost=427.500 rows=125) (actual rows=0 loops=1)\n" +
 			"         ├─ (((mf.LUEVY = sn.BRQP2) AND (mf.M22QN = mjr3d.M22QN)) AND (aac.id = mjr3d.M22QN))\n" +
@@ -12304,14 +12274,11 @@ WHERE
 			"             │           │                   │                   └─ Window\n" +
 			"             │           │                   │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"             │           │                   │                       ├─ noxn3.id:25!null\n" +
-			"             │           │                   │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                   │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                   │                           ├─ keys: [mjr3d.QNI57:5!null]\n" +
+			"             │           │                   │                       └─ Table\n" +
+			"             │           │                   │                           ├─ name: NOXN3\n" +
+			"             │           │                   │                           ├─ columns: [id]\n" +
 			"             │           │                   │                           ├─ colSet: (1)\n" +
-			"             │           │                   │                           ├─ tableId: 1\n" +
-			"             │           │                   │                           └─ Table\n" +
-			"             │           │                   │                               ├─ name: NOXN3\n" +
-			"             │           │                   │                               └─ columns: [id]\n" +
+			"             │           │                   │                           └─ tableId: 1\n" +
 			"             │           │                   │   WHEN NOT\n" +
 			"             │           │                   │   └─ mjr3d.TDEIU:6!null IS NULL\n" +
 			"             │           │                   │   THEN Subquery\n" +
@@ -12335,14 +12302,11 @@ WHERE
 			"             │           │                   │                   └─ Window\n" +
 			"             │           │                   │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"             │           │                   │                       ├─ noxn3.id:25!null\n" +
-			"             │           │                   │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                   │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                   │                           ├─ keys: [mjr3d.TDEIU:6!null]\n" +
+			"             │           │                   │                       └─ Table\n" +
+			"             │           │                   │                           ├─ name: NOXN3\n" +
+			"             │           │                   │                           ├─ columns: [id]\n" +
 			"             │           │                   │                           ├─ colSet: (1)\n" +
-			"             │           │                   │                           ├─ tableId: 1\n" +
-			"             │           │                   │                           └─ Table\n" +
-			"             │           │                   │                               ├─ name: NOXN3\n" +
-			"             │           │                   │                               └─ columns: [id]\n" +
+			"             │           │                   │                           └─ tableId: 1\n" +
 			"             │           │                   │   END->M6T2N:0, aac.BTXC5:8->BTXC5:0, aac.id:7!null->NTOFG:0, sn.id:10!null->LWQ6O:0, mjr3d.TUV25:3->TUV25:0]\n" +
 			"             │           │                   └─ Project\n" +
 			"             │           │                       ├─ columns: [mjr3d.FJDP5:0!null, mjr3d.BJUF2:1!null, mjr3d.M22QN:2!null, mjr3d.TUV25:3, mjr3d.ESFVY:4!null, mjr3d.QNI57:5!null, mjr3d.TDEIU:6!null, aac.id:7!null, aac.BTXC5:8, aac.FHCYT:9, sn.id:10!null, sn.BRQP2:11!null, sn.FFTBJ:12!null, sn.A7XO2:13, sn.KBO7R:14!null, sn.ECDKM:15, sn.NUMK2:16!null, sn.LETOE:17!null, sn.YKSSU:18, sn.FHCYT:19, CASE  WHEN NOT\n" +
@@ -12368,14 +12332,11 @@ WHERE
 			"             │           │                       │                   └─ Window\n" +
 			"             │           │                       │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"             │           │                       │                       ├─ noxn3.id:20!null\n" +
-			"             │           │                       │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                       │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                       │                           ├─ keys: [mjr3d.QNI57:5!null]\n" +
+			"             │           │                       │                       └─ Table\n" +
+			"             │           │                       │                           ├─ name: NOXN3\n" +
+			"             │           │                       │                           ├─ columns: [id]\n" +
 			"             │           │                       │                           ├─ colSet: (1)\n" +
-			"             │           │                       │                           ├─ tableId: 1\n" +
-			"             │           │                       │                           └─ Table\n" +
-			"             │           │                       │                               ├─ name: NOXN3\n" +
-			"             │           │                       │                               └─ columns: [id]\n" +
+			"             │           │                       │                           └─ tableId: 1\n" +
 			"             │           │                       │   WHEN NOT\n" +
 			"             │           │                       │   └─ mjr3d.TDEIU:6!null IS NULL\n" +
 			"             │           │                       │   THEN Subquery\n" +
@@ -12399,14 +12360,11 @@ WHERE
 			"             │           │                       │                   └─ Window\n" +
 			"             │           │                       │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"             │           │                       │                       ├─ noxn3.id:20!null\n" +
-			"             │           │                       │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                       │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                       │                           ├─ keys: [mjr3d.TDEIU:6!null]\n" +
+			"             │           │                       │                       └─ Table\n" +
+			"             │           │                       │                           ├─ name: NOXN3\n" +
+			"             │           │                       │                           ├─ columns: [id]\n" +
 			"             │           │                       │                           ├─ colSet: (1)\n" +
-			"             │           │                       │                           ├─ tableId: 1\n" +
-			"             │           │                       │                           └─ Table\n" +
-			"             │           │                       │                               ├─ name: NOXN3\n" +
-			"             │           │                       │                               └─ columns: [id]\n" +
+			"             │           │                       │                           └─ tableId: 1\n" +
 			"             │           │                       │   END->M6T2N:0, aac.BTXC5:8->BTXC5:0, aac.id:7!null->NTOFG:0, sn.id:10!null->LWQ6O:0, mjr3d.TUV25:3->TUV25:0]\n" +
 			"             │           │                       └─ LeftOuterJoin\n" +
 			"             │           │                           ├─ Or\n" +
@@ -12809,14 +12767,11 @@ WHERE
 			"                                                         │                   └─ Window\n" +
 			"                                                         │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"                                                         │                       ├─ noxn3.id:25!null\n" +
-			"                                                         │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                         │                           ├─ index: [NOXN3.id]\n" +
-			"                                                         │                           ├─ keys: [mjr3d.QNI57:5!null]\n" +
+			"                                                         │                       └─ Table\n" +
+			"                                                         │                           ├─ name: NOXN3\n" +
+			"                                                         │                           ├─ columns: [id]\n" +
 			"                                                         │                           ├─ colSet: (1)\n" +
-			"                                                         │                           ├─ tableId: 1\n" +
-			"                                                         │                           └─ Table\n" +
-			"                                                         │                               ├─ name: NOXN3\n" +
-			"                                                         │                               └─ columns: [id]\n" +
+			"                                                         │                           └─ tableId: 1\n" +
 			"                                                         │   WHEN NOT\n" +
 			"                                                         │   └─ mjr3d.TDEIU:6!null IS NULL\n" +
 			"                                                         │   THEN Subquery\n" +
@@ -12840,14 +12795,11 @@ WHERE
 			"                                                         │                   └─ Window\n" +
 			"                                                         │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"                                                         │                       ├─ noxn3.id:25!null\n" +
-			"                                                         │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                         │                           ├─ index: [NOXN3.id]\n" +
-			"                                                         │                           ├─ keys: [mjr3d.TDEIU:6!null]\n" +
+			"                                                         │                       └─ Table\n" +
+			"                                                         │                           ├─ name: NOXN3\n" +
+			"                                                         │                           ├─ columns: [id]\n" +
 			"                                                         │                           ├─ colSet: (1)\n" +
-			"                                                         │                           ├─ tableId: 1\n" +
-			"                                                         │                           └─ Table\n" +
-			"                                                         │                               ├─ name: NOXN3\n" +
-			"                                                         │                               └─ columns: [id]\n" +
+			"                                                         │                           └─ tableId: 1\n" +
 			"                                                         │   END->M6T2N:0, aac.BTXC5:8->BTXC5:0, aac.id:7!null->NTOFG:0, sn.id:10!null->LWQ6O:0, mjr3d.TUV25:3->TUV25:0]\n" +
 			"                                                         └─ Project\n" +
 			"                                                             ├─ columns: [mjr3d.FJDP5:0!null, mjr3d.BJUF2:1!null, mjr3d.M22QN:2!null, mjr3d.TUV25:3, mjr3d.ESFVY:4!null, mjr3d.QNI57:5!null, mjr3d.TDEIU:6!null, aac.id:7!null, aac.BTXC5:8, aac.FHCYT:9, sn.id:10!null, sn.BRQP2:11!null, sn.FFTBJ:12!null, sn.A7XO2:13, sn.KBO7R:14!null, sn.ECDKM:15, sn.NUMK2:16!null, sn.LETOE:17!null, sn.YKSSU:18, sn.FHCYT:19, CASE  WHEN NOT\n" +
@@ -12873,14 +12825,11 @@ WHERE
 			"                                                             │                   └─ Window\n" +
 			"                                                             │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"                                                             │                       ├─ noxn3.id:20!null\n" +
-			"                                                             │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                             │                           ├─ index: [NOXN3.id]\n" +
-			"                                                             │                           ├─ keys: [mjr3d.QNI57:5!null]\n" +
+			"                                                             │                       └─ Table\n" +
+			"                                                             │                           ├─ name: NOXN3\n" +
+			"                                                             │                           ├─ columns: [id]\n" +
 			"                                                             │                           ├─ colSet: (1)\n" +
-			"                                                             │                           ├─ tableId: 1\n" +
-			"                                                             │                           └─ Table\n" +
-			"                                                             │                               ├─ name: NOXN3\n" +
-			"                                                             │                               └─ columns: [id]\n" +
+			"                                                             │                           └─ tableId: 1\n" +
 			"                                                             │   WHEN NOT\n" +
 			"                                                             │   └─ mjr3d.TDEIU:6!null IS NULL\n" +
 			"                                                             │   THEN Subquery\n" +
@@ -12904,14 +12853,11 @@ WHERE
 			"                                                             │                   └─ Window\n" +
 			"                                                             │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"                                                             │                       ├─ noxn3.id:20!null\n" +
-			"                                                             │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                             │                           ├─ index: [NOXN3.id]\n" +
-			"                                                             │                           ├─ keys: [mjr3d.TDEIU:6!null]\n" +
+			"                                                             │                       └─ Table\n" +
+			"                                                             │                           ├─ name: NOXN3\n" +
+			"                                                             │                           ├─ columns: [id]\n" +
 			"                                                             │                           ├─ colSet: (1)\n" +
-			"                                                             │                           ├─ tableId: 1\n" +
-			"                                                             │                           └─ Table\n" +
-			"                                                             │                               ├─ name: NOXN3\n" +
-			"                                                             │                               └─ columns: [id]\n" +
+			"                                                             │                           └─ tableId: 1\n" +
 			"                                                             │   END->M6T2N:0, aac.BTXC5:8->BTXC5:0, aac.id:7!null->NTOFG:0, sn.id:10!null->LWQ6O:0, mjr3d.TUV25:3->TUV25:0]\n" +
 			"                                                             └─ LeftOuterJoin\n" +
 			"                                                                 ├─ Or\n" +
@@ -13165,10 +13111,9 @@ WHERE
 			"             │           │                   │               └─ Project\n" +
 			"             │           │                   │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"             │           │                   │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"             │           │                   │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                   │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                   │                           ├─ columns: [id]\n" +
-			"             │           │                   │                           └─ keys: mjr3d.QNI57\n" +
+			"             │           │                   │                       └─ Table\n" +
+			"             │           │                   │                           ├─ name: NOXN3\n" +
+			"             │           │                   │                           └─ columns: [id]\n" +
 			"             │           │                   │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"             │           │                   │   ├─ cacheable: false\n" +
 			"             │           │                   │   └─ Project\n" +
@@ -13185,10 +13130,9 @@ WHERE
 			"             │           │                   │               └─ Project\n" +
 			"             │           │                   │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"             │           │                   │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"             │           │                   │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                   │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                   │                           ├─ columns: [id]\n" +
-			"             │           │                   │                           └─ keys: mjr3d.TDEIU\n" +
+			"             │           │                   │                       └─ Table\n" +
+			"             │           │                   │                           ├─ name: NOXN3\n" +
+			"             │           │                   │                           └─ columns: [id]\n" +
 			"             │           │                   │   END as M6T2N, aac.BTXC5 as BTXC5, aac.id as NTOFG, sn.id as LWQ6O, mjr3d.TUV25 as TUV25]\n" +
 			"             │           │                   └─ Project\n" +
 			"             │           │                       ├─ columns: [mjr3d.FJDP5, mjr3d.BJUF2, mjr3d.M22QN, mjr3d.TUV25, mjr3d.ESFVY, mjr3d.QNI57, mjr3d.TDEIU, aac.id, aac.BTXC5, aac.FHCYT, sn.id, sn.BRQP2, sn.FFTBJ, sn.A7XO2, sn.KBO7R, sn.ECDKM, sn.NUMK2, sn.LETOE, sn.YKSSU, sn.FHCYT, CASE  WHEN (NOT(mjr3d.QNI57 IS NULL)) THEN Subquery\n" +
@@ -13207,10 +13151,9 @@ WHERE
 			"             │           │                       │               └─ Project\n" +
 			"             │           │                       │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"             │           │                       │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"             │           │                       │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                       │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                       │                           ├─ columns: [id]\n" +
-			"             │           │                       │                           └─ keys: mjr3d.QNI57\n" +
+			"             │           │                       │                       └─ Table\n" +
+			"             │           │                       │                           ├─ name: NOXN3\n" +
+			"             │           │                       │                           └─ columns: [id]\n" +
 			"             │           │                       │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"             │           │                       │   ├─ cacheable: false\n" +
 			"             │           │                       │   └─ Project\n" +
@@ -13227,10 +13170,9 @@ WHERE
 			"             │           │                       │               └─ Project\n" +
 			"             │           │                       │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"             │           │                       │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"             │           │                       │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                       │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                       │                           ├─ columns: [id]\n" +
-			"             │           │                       │                           └─ keys: mjr3d.TDEIU\n" +
+			"             │           │                       │                       └─ Table\n" +
+			"             │           │                       │                           ├─ name: NOXN3\n" +
+			"             │           │                       │                           └─ columns: [id]\n" +
 			"             │           │                       │   END as M6T2N, aac.BTXC5 as BTXC5, aac.id as NTOFG, sn.id as LWQ6O, mjr3d.TUV25 as TUV25]\n" +
 			"             │           │                       └─ LeftOuterJoin (estimated cost=1193112.000 rows=125)\n" +
 			"             │           │                           ├─ ((((((NOT(mjr3d.QNI57 IS NULL)) AND (sn.id = mjr3d.QNI57)) AND mjr3d.BJUF2 IS NULL) OR (((NOT(mjr3d.QNI57 IS NULL)) AND InSubquery\n" +
@@ -13471,10 +13413,9 @@ WHERE
 			"                                                         │               └─ Project\n" +
 			"                                                         │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"                                                         │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"                                                         │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                         │                           ├─ index: [NOXN3.id]\n" +
-			"                                                         │                           ├─ columns: [id]\n" +
-			"                                                         │                           └─ keys: mjr3d.QNI57\n" +
+			"                                                         │                       └─ Table\n" +
+			"                                                         │                           ├─ name: NOXN3\n" +
+			"                                                         │                           └─ columns: [id]\n" +
 			"                                                         │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"                                                         │   ├─ cacheable: false\n" +
 			"                                                         │   └─ Project\n" +
@@ -13491,10 +13432,9 @@ WHERE
 			"                                                         │               └─ Project\n" +
 			"                                                         │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"                                                         │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"                                                         │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                         │                           ├─ index: [NOXN3.id]\n" +
-			"                                                         │                           ├─ columns: [id]\n" +
-			"                                                         │                           └─ keys: mjr3d.TDEIU\n" +
+			"                                                         │                       └─ Table\n" +
+			"                                                         │                           ├─ name: NOXN3\n" +
+			"                                                         │                           └─ columns: [id]\n" +
 			"                                                         │   END as M6T2N, aac.BTXC5 as BTXC5, aac.id as NTOFG, sn.id as LWQ6O, mjr3d.TUV25 as TUV25]\n" +
 			"                                                         └─ Project\n" +
 			"                                                             ├─ columns: [mjr3d.FJDP5, mjr3d.BJUF2, mjr3d.M22QN, mjr3d.TUV25, mjr3d.ESFVY, mjr3d.QNI57, mjr3d.TDEIU, aac.id, aac.BTXC5, aac.FHCYT, sn.id, sn.BRQP2, sn.FFTBJ, sn.A7XO2, sn.KBO7R, sn.ECDKM, sn.NUMK2, sn.LETOE, sn.YKSSU, sn.FHCYT, CASE  WHEN (NOT(mjr3d.QNI57 IS NULL)) THEN Subquery\n" +
@@ -13513,10 +13453,9 @@ WHERE
 			"                                                             │               └─ Project\n" +
 			"                                                             │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"                                                             │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"                                                             │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                             │                           ├─ index: [NOXN3.id]\n" +
-			"                                                             │                           ├─ columns: [id]\n" +
-			"                                                             │                           └─ keys: mjr3d.QNI57\n" +
+			"                                                             │                       └─ Table\n" +
+			"                                                             │                           ├─ name: NOXN3\n" +
+			"                                                             │                           └─ columns: [id]\n" +
 			"                                                             │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"                                                             │   ├─ cacheable: false\n" +
 			"                                                             │   └─ Project\n" +
@@ -13533,10 +13472,9 @@ WHERE
 			"                                                             │               └─ Project\n" +
 			"                                                             │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"                                                             │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"                                                             │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                             │                           ├─ index: [NOXN3.id]\n" +
-			"                                                             │                           ├─ columns: [id]\n" +
-			"                                                             │                           └─ keys: mjr3d.TDEIU\n" +
+			"                                                             │                       └─ Table\n" +
+			"                                                             │                           ├─ name: NOXN3\n" +
+			"                                                             │                           └─ columns: [id]\n" +
 			"                                                             │   END as M6T2N, aac.BTXC5 as BTXC5, aac.id as NTOFG, sn.id as LWQ6O, mjr3d.TUV25 as TUV25]\n" +
 			"                                                             └─ LeftOuterJoin\n" +
 			"                                                                 ├─ ((((((NOT(mjr3d.QNI57 IS NULL)) AND (sn.id = mjr3d.QNI57)) AND mjr3d.BJUF2 IS NULL) OR (((NOT(mjr3d.QNI57 IS NULL)) AND InSubquery\n" +
@@ -13696,10 +13634,9 @@ WHERE
 			"             │           │                   │               └─ Project\n" +
 			"             │           │                   │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"             │           │                   │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"             │           │                   │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                   │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                   │                           ├─ columns: [id]\n" +
-			"             │           │                   │                           └─ keys: mjr3d.QNI57\n" +
+			"             │           │                   │                       └─ Table\n" +
+			"             │           │                   │                           ├─ name: NOXN3\n" +
+			"             │           │                   │                           └─ columns: [id]\n" +
 			"             │           │                   │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"             │           │                   │   ├─ cacheable: false\n" +
 			"             │           │                   │   └─ Project\n" +
@@ -13716,10 +13653,9 @@ WHERE
 			"             │           │                   │               └─ Project\n" +
 			"             │           │                   │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"             │           │                   │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"             │           │                   │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                   │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                   │                           ├─ columns: [id]\n" +
-			"             │           │                   │                           └─ keys: mjr3d.TDEIU\n" +
+			"             │           │                   │                       └─ Table\n" +
+			"             │           │                   │                           ├─ name: NOXN3\n" +
+			"             │           │                   │                           └─ columns: [id]\n" +
 			"             │           │                   │   END as M6T2N, aac.BTXC5 as BTXC5, aac.id as NTOFG, sn.id as LWQ6O, mjr3d.TUV25 as TUV25]\n" +
 			"             │           │                   └─ Project\n" +
 			"             │           │                       ├─ columns: [mjr3d.FJDP5, mjr3d.BJUF2, mjr3d.M22QN, mjr3d.TUV25, mjr3d.ESFVY, mjr3d.QNI57, mjr3d.TDEIU, aac.id, aac.BTXC5, aac.FHCYT, sn.id, sn.BRQP2, sn.FFTBJ, sn.A7XO2, sn.KBO7R, sn.ECDKM, sn.NUMK2, sn.LETOE, sn.YKSSU, sn.FHCYT, CASE  WHEN (NOT(mjr3d.QNI57 IS NULL)) THEN Subquery\n" +
@@ -13738,10 +13674,9 @@ WHERE
 			"             │           │                       │               └─ Project\n" +
 			"             │           │                       │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"             │           │                       │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"             │           │                       │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                       │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                       │                           ├─ columns: [id]\n" +
-			"             │           │                       │                           └─ keys: mjr3d.QNI57\n" +
+			"             │           │                       │                       └─ Table\n" +
+			"             │           │                       │                           ├─ name: NOXN3\n" +
+			"             │           │                       │                           └─ columns: [id]\n" +
 			"             │           │                       │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"             │           │                       │   ├─ cacheable: false\n" +
 			"             │           │                       │   └─ Project\n" +
@@ -13758,10 +13693,9 @@ WHERE
 			"             │           │                       │               └─ Project\n" +
 			"             │           │                       │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"             │           │                       │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"             │           │                       │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                       │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                       │                           ├─ columns: [id]\n" +
-			"             │           │                       │                           └─ keys: mjr3d.TDEIU\n" +
+			"             │           │                       │                       └─ Table\n" +
+			"             │           │                       │                           ├─ name: NOXN3\n" +
+			"             │           │                       │                           └─ columns: [id]\n" +
 			"             │           │                       │   END as M6T2N, aac.BTXC5 as BTXC5, aac.id as NTOFG, sn.id as LWQ6O, mjr3d.TUV25 as TUV25]\n" +
 			"             │           │                       └─ LeftOuterJoin (estimated cost=1193112.000 rows=125) (actual rows=0 loops=1)\n" +
 			"             │           │                           ├─ ((((((NOT(mjr3d.QNI57 IS NULL)) AND (sn.id = mjr3d.QNI57)) AND mjr3d.BJUF2 IS NULL) OR (((NOT(mjr3d.QNI57 IS NULL)) AND InSubquery\n" +
@@ -14002,10 +13936,9 @@ WHERE
 			"                                                         │               └─ Project\n" +
 			"                                                         │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"                                                         │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"                                                         │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                         │                           ├─ index: [NOXN3.id]\n" +
-			"                                                         │                           ├─ columns: [id]\n" +
-			"                                                         │                           └─ keys: mjr3d.QNI57\n" +
+			"                                                         │                       └─ Table\n" +
+			"                                                         │                           ├─ name: NOXN3\n" +
+			"                                                         │                           └─ columns: [id]\n" +
 			"                                                         │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"                                                         │   ├─ cacheable: false\n" +
 			"                                                         │   └─ Project\n" +
@@ -14022,10 +13955,9 @@ WHERE
 			"                                                         │               └─ Project\n" +
 			"                                                         │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"                                                         │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"                                                         │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                         │                           ├─ index: [NOXN3.id]\n" +
-			"                                                         │                           ├─ columns: [id]\n" +
-			"                                                         │                           └─ keys: mjr3d.TDEIU\n" +
+			"                                                         │                       └─ Table\n" +
+			"                                                         │                           ├─ name: NOXN3\n" +
+			"                                                         │                           └─ columns: [id]\n" +
 			"                                                         │   END as M6T2N, aac.BTXC5 as BTXC5, aac.id as NTOFG, sn.id as LWQ6O, mjr3d.TUV25 as TUV25]\n" +
 			"                                                         └─ Project\n" +
 			"                                                             ├─ columns: [mjr3d.FJDP5, mjr3d.BJUF2, mjr3d.M22QN, mjr3d.TUV25, mjr3d.ESFVY, mjr3d.QNI57, mjr3d.TDEIU, aac.id, aac.BTXC5, aac.FHCYT, sn.id, sn.BRQP2, sn.FFTBJ, sn.A7XO2, sn.KBO7R, sn.ECDKM, sn.NUMK2, sn.LETOE, sn.YKSSU, sn.FHCYT, CASE  WHEN (NOT(mjr3d.QNI57 IS NULL)) THEN Subquery\n" +
@@ -14044,10 +13976,9 @@ WHERE
 			"                                                             │               └─ Project\n" +
 			"                                                             │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"                                                             │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"                                                             │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                             │                           ├─ index: [NOXN3.id]\n" +
-			"                                                             │                           ├─ columns: [id]\n" +
-			"                                                             │                           └─ keys: mjr3d.QNI57\n" +
+			"                                                             │                       └─ Table\n" +
+			"                                                             │                           ├─ name: NOXN3\n" +
+			"                                                             │                           └─ columns: [id]\n" +
 			"                                                             │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"                                                             │   ├─ cacheable: false\n" +
 			"                                                             │   └─ Project\n" +
@@ -14064,10 +13995,9 @@ WHERE
 			"                                                             │               └─ Project\n" +
 			"                                                             │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"                                                             │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"                                                             │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                             │                           ├─ index: [NOXN3.id]\n" +
-			"                                                             │                           ├─ columns: [id]\n" +
-			"                                                             │                           └─ keys: mjr3d.TDEIU\n" +
+			"                                                             │                       └─ Table\n" +
+			"                                                             │                           ├─ name: NOXN3\n" +
+			"                                                             │                           └─ columns: [id]\n" +
 			"                                                             │   END as M6T2N, aac.BTXC5 as BTXC5, aac.id as NTOFG, sn.id as LWQ6O, mjr3d.TUV25 as TUV25]\n" +
 			"                                                             └─ LeftOuterJoin\n" +
 			"                                                                 ├─ ((((((NOT(mjr3d.QNI57 IS NULL)) AND (sn.id = mjr3d.QNI57)) AND mjr3d.BJUF2 IS NULL) OR (((NOT(mjr3d.QNI57 IS NULL)) AND InSubquery\n" +
@@ -14391,14 +14321,11 @@ WHERE
 			"             │           │                   │                   └─ Window\n" +
 			"             │           │                   │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"             │           │                   │                       ├─ noxn3.id:25!null\n" +
-			"             │           │                   │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                   │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                   │                           ├─ keys: [mjr3d.QNI57:5!null]\n" +
+			"             │           │                   │                       └─ Table\n" +
+			"             │           │                   │                           ├─ name: NOXN3\n" +
+			"             │           │                   │                           ├─ columns: [id]\n" +
 			"             │           │                   │                           ├─ colSet: (1)\n" +
-			"             │           │                   │                           ├─ tableId: 1\n" +
-			"             │           │                   │                           └─ Table\n" +
-			"             │           │                   │                               ├─ name: NOXN3\n" +
-			"             │           │                   │                               └─ columns: [id]\n" +
+			"             │           │                   │                           └─ tableId: 1\n" +
 			"             │           │                   │   WHEN NOT\n" +
 			"             │           │                   │   └─ mjr3d.TDEIU:6!null IS NULL\n" +
 			"             │           │                   │   THEN Subquery\n" +
@@ -14422,14 +14349,11 @@ WHERE
 			"             │           │                   │                   └─ Window\n" +
 			"             │           │                   │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"             │           │                   │                       ├─ noxn3.id:25!null\n" +
-			"             │           │                   │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                   │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                   │                           ├─ keys: [mjr3d.TDEIU:6!null]\n" +
+			"             │           │                   │                       └─ Table\n" +
+			"             │           │                   │                           ├─ name: NOXN3\n" +
+			"             │           │                   │                           ├─ columns: [id]\n" +
 			"             │           │                   │                           ├─ colSet: (1)\n" +
-			"             │           │                   │                           ├─ tableId: 1\n" +
-			"             │           │                   │                           └─ Table\n" +
-			"             │           │                   │                               ├─ name: NOXN3\n" +
-			"             │           │                   │                               └─ columns: [id]\n" +
+			"             │           │                   │                           └─ tableId: 1\n" +
 			"             │           │                   │   END->M6T2N:0, aac.BTXC5:8->BTXC5:0, aac.id:7!null->NTOFG:0, sn.id:10!null->LWQ6O:0, mjr3d.TUV25:3->TUV25:0]\n" +
 			"             │           │                   └─ Project\n" +
 			"             │           │                       ├─ columns: [mjr3d.FJDP5:0!null, mjr3d.BJUF2:1!null, mjr3d.M22QN:2!null, mjr3d.TUV25:3, mjr3d.ESFVY:4!null, mjr3d.QNI57:5!null, mjr3d.TDEIU:6!null, aac.id:7!null, aac.BTXC5:8, aac.FHCYT:9, sn.id:10!null, sn.BRQP2:11!null, sn.FFTBJ:12!null, sn.A7XO2:13, sn.KBO7R:14!null, sn.ECDKM:15, sn.NUMK2:16!null, sn.LETOE:17!null, sn.YKSSU:18, sn.FHCYT:19, CASE  WHEN NOT\n" +
@@ -14455,14 +14379,11 @@ WHERE
 			"             │           │                       │                   └─ Window\n" +
 			"             │           │                       │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"             │           │                       │                       ├─ noxn3.id:20!null\n" +
-			"             │           │                       │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                       │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                       │                           ├─ keys: [mjr3d.QNI57:5!null]\n" +
+			"             │           │                       │                       └─ Table\n" +
+			"             │           │                       │                           ├─ name: NOXN3\n" +
+			"             │           │                       │                           ├─ columns: [id]\n" +
 			"             │           │                       │                           ├─ colSet: (1)\n" +
-			"             │           │                       │                           ├─ tableId: 1\n" +
-			"             │           │                       │                           └─ Table\n" +
-			"             │           │                       │                               ├─ name: NOXN3\n" +
-			"             │           │                       │                               └─ columns: [id]\n" +
+			"             │           │                       │                           └─ tableId: 1\n" +
 			"             │           │                       │   WHEN NOT\n" +
 			"             │           │                       │   └─ mjr3d.TDEIU:6!null IS NULL\n" +
 			"             │           │                       │   THEN Subquery\n" +
@@ -14486,14 +14407,11 @@ WHERE
 			"             │           │                       │                   └─ Window\n" +
 			"             │           │                       │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"             │           │                       │                       ├─ noxn3.id:20!null\n" +
-			"             │           │                       │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                       │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                       │                           ├─ keys: [mjr3d.TDEIU:6!null]\n" +
+			"             │           │                       │                       └─ Table\n" +
+			"             │           │                       │                           ├─ name: NOXN3\n" +
+			"             │           │                       │                           ├─ columns: [id]\n" +
 			"             │           │                       │                           ├─ colSet: (1)\n" +
-			"             │           │                       │                           ├─ tableId: 1\n" +
-			"             │           │                       │                           └─ Table\n" +
-			"             │           │                       │                               ├─ name: NOXN3\n" +
-			"             │           │                       │                               └─ columns: [id]\n" +
+			"             │           │                       │                           └─ tableId: 1\n" +
 			"             │           │                       │   END->M6T2N:0, aac.BTXC5:8->BTXC5:0, aac.id:7!null->NTOFG:0, sn.id:10!null->LWQ6O:0, mjr3d.TUV25:3->TUV25:0]\n" +
 			"             │           │                       └─ LeftOuterJoin\n" +
 			"             │           │                           ├─ Or\n" +
@@ -14884,14 +14802,11 @@ WHERE
 			"                                                         │                   └─ Window\n" +
 			"                                                         │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"                                                         │                       ├─ noxn3.id:25!null\n" +
-			"                                                         │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                         │                           ├─ index: [NOXN3.id]\n" +
-			"                                                         │                           ├─ keys: [mjr3d.QNI57:5!null]\n" +
+			"                                                         │                       └─ Table\n" +
+			"                                                         │                           ├─ name: NOXN3\n" +
+			"                                                         │                           ├─ columns: [id]\n" +
 			"                                                         │                           ├─ colSet: (1)\n" +
-			"                                                         │                           ├─ tableId: 1\n" +
-			"                                                         │                           └─ Table\n" +
-			"                                                         │                               ├─ name: NOXN3\n" +
-			"                                                         │                               └─ columns: [id]\n" +
+			"                                                         │                           └─ tableId: 1\n" +
 			"                                                         │   WHEN NOT\n" +
 			"                                                         │   └─ mjr3d.TDEIU:6!null IS NULL\n" +
 			"                                                         │   THEN Subquery\n" +
@@ -14915,14 +14830,11 @@ WHERE
 			"                                                         │                   └─ Window\n" +
 			"                                                         │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"                                                         │                       ├─ noxn3.id:25!null\n" +
-			"                                                         │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                         │                           ├─ index: [NOXN3.id]\n" +
-			"                                                         │                           ├─ keys: [mjr3d.TDEIU:6!null]\n" +
+			"                                                         │                       └─ Table\n" +
+			"                                                         │                           ├─ name: NOXN3\n" +
+			"                                                         │                           ├─ columns: [id]\n" +
 			"                                                         │                           ├─ colSet: (1)\n" +
-			"                                                         │                           ├─ tableId: 1\n" +
-			"                                                         │                           └─ Table\n" +
-			"                                                         │                               ├─ name: NOXN3\n" +
-			"                                                         │                               └─ columns: [id]\n" +
+			"                                                         │                           └─ tableId: 1\n" +
 			"                                                         │   END->M6T2N:0, aac.BTXC5:8->BTXC5:0, aac.id:7!null->NTOFG:0, sn.id:10!null->LWQ6O:0, mjr3d.TUV25:3->TUV25:0]\n" +
 			"                                                         └─ Project\n" +
 			"                                                             ├─ columns: [mjr3d.FJDP5:0!null, mjr3d.BJUF2:1!null, mjr3d.M22QN:2!null, mjr3d.TUV25:3, mjr3d.ESFVY:4!null, mjr3d.QNI57:5!null, mjr3d.TDEIU:6!null, aac.id:7!null, aac.BTXC5:8, aac.FHCYT:9, sn.id:10!null, sn.BRQP2:11!null, sn.FFTBJ:12!null, sn.A7XO2:13, sn.KBO7R:14!null, sn.ECDKM:15, sn.NUMK2:16!null, sn.LETOE:17!null, sn.YKSSU:18, sn.FHCYT:19, CASE  WHEN NOT\n" +
@@ -14948,14 +14860,11 @@ WHERE
 			"                                                             │                   └─ Window\n" +
 			"                                                             │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"                                                             │                       ├─ noxn3.id:20!null\n" +
-			"                                                             │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                             │                           ├─ index: [NOXN3.id]\n" +
-			"                                                             │                           ├─ keys: [mjr3d.QNI57:5!null]\n" +
+			"                                                             │                       └─ Table\n" +
+			"                                                             │                           ├─ name: NOXN3\n" +
+			"                                                             │                           ├─ columns: [id]\n" +
 			"                                                             │                           ├─ colSet: (1)\n" +
-			"                                                             │                           ├─ tableId: 1\n" +
-			"                                                             │                           └─ Table\n" +
-			"                                                             │                               ├─ name: NOXN3\n" +
-			"                                                             │                               └─ columns: [id]\n" +
+			"                                                             │                           └─ tableId: 1\n" +
 			"                                                             │   WHEN NOT\n" +
 			"                                                             │   └─ mjr3d.TDEIU:6!null IS NULL\n" +
 			"                                                             │   THEN Subquery\n" +
@@ -14979,14 +14888,11 @@ WHERE
 			"                                                             │                   └─ Window\n" +
 			"                                                             │                       ├─ row_number() over ( order by noxn3.id ASC)\n" +
 			"                                                             │                       ├─ noxn3.id:20!null\n" +
-			"                                                             │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                             │                           ├─ index: [NOXN3.id]\n" +
-			"                                                             │                           ├─ keys: [mjr3d.TDEIU:6!null]\n" +
+			"                                                             │                       └─ Table\n" +
+			"                                                             │                           ├─ name: NOXN3\n" +
+			"                                                             │                           ├─ columns: [id]\n" +
 			"                                                             │                           ├─ colSet: (1)\n" +
-			"                                                             │                           ├─ tableId: 1\n" +
-			"                                                             │                           └─ Table\n" +
-			"                                                             │                               ├─ name: NOXN3\n" +
-			"                                                             │                               └─ columns: [id]\n" +
+			"                                                             │                           └─ tableId: 1\n" +
 			"                                                             │   END->M6T2N:0, aac.BTXC5:8->BTXC5:0, aac.id:7!null->NTOFG:0, sn.id:10!null->LWQ6O:0, mjr3d.TUV25:3->TUV25:0]\n" +
 			"                                                             └─ LeftOuterJoin\n" +
 			"                                                                 ├─ Or\n" +
@@ -15240,10 +15146,9 @@ WHERE
 			"             │           │                   │               └─ Project\n" +
 			"             │           │                   │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"             │           │                   │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"             │           │                   │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                   │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                   │                           ├─ columns: [id]\n" +
-			"             │           │                   │                           └─ keys: mjr3d.QNI57\n" +
+			"             │           │                   │                       └─ Table\n" +
+			"             │           │                   │                           ├─ name: NOXN3\n" +
+			"             │           │                   │                           └─ columns: [id]\n" +
 			"             │           │                   │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"             │           │                   │   ├─ cacheable: false\n" +
 			"             │           │                   │   └─ Project\n" +
@@ -15260,10 +15165,9 @@ WHERE
 			"             │           │                   │               └─ Project\n" +
 			"             │           │                   │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"             │           │                   │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"             │           │                   │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                   │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                   │                           ├─ columns: [id]\n" +
-			"             │           │                   │                           └─ keys: mjr3d.TDEIU\n" +
+			"             │           │                   │                       └─ Table\n" +
+			"             │           │                   │                           ├─ name: NOXN3\n" +
+			"             │           │                   │                           └─ columns: [id]\n" +
 			"             │           │                   │   END as M6T2N, aac.BTXC5 as BTXC5, aac.id as NTOFG, sn.id as LWQ6O, mjr3d.TUV25 as TUV25]\n" +
 			"             │           │                   └─ Project\n" +
 			"             │           │                       ├─ columns: [mjr3d.FJDP5, mjr3d.BJUF2, mjr3d.M22QN, mjr3d.TUV25, mjr3d.ESFVY, mjr3d.QNI57, mjr3d.TDEIU, aac.id, aac.BTXC5, aac.FHCYT, sn.id, sn.BRQP2, sn.FFTBJ, sn.A7XO2, sn.KBO7R, sn.ECDKM, sn.NUMK2, sn.LETOE, sn.YKSSU, sn.FHCYT, CASE  WHEN (NOT(mjr3d.QNI57 IS NULL)) THEN Subquery\n" +
@@ -15282,10 +15186,9 @@ WHERE
 			"             │           │                       │               └─ Project\n" +
 			"             │           │                       │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"             │           │                       │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"             │           │                       │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                       │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                       │                           ├─ columns: [id]\n" +
-			"             │           │                       │                           └─ keys: mjr3d.QNI57\n" +
+			"             │           │                       │                       └─ Table\n" +
+			"             │           │                       │                           ├─ name: NOXN3\n" +
+			"             │           │                       │                           └─ columns: [id]\n" +
 			"             │           │                       │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"             │           │                       │   ├─ cacheable: false\n" +
 			"             │           │                       │   └─ Project\n" +
@@ -15302,10 +15205,9 @@ WHERE
 			"             │           │                       │               └─ Project\n" +
 			"             │           │                       │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"             │           │                       │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"             │           │                       │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                       │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                       │                           ├─ columns: [id]\n" +
-			"             │           │                       │                           └─ keys: mjr3d.TDEIU\n" +
+			"             │           │                       │                       └─ Table\n" +
+			"             │           │                       │                           ├─ name: NOXN3\n" +
+			"             │           │                       │                           └─ columns: [id]\n" +
 			"             │           │                       │   END as M6T2N, aac.BTXC5 as BTXC5, aac.id as NTOFG, sn.id as LWQ6O, mjr3d.TUV25 as TUV25]\n" +
 			"             │           │                       └─ LeftOuterJoin (estimated cost=1193112.000 rows=125)\n" +
 			"             │           │                           ├─ ((((((NOT(mjr3d.QNI57 IS NULL)) AND (sn.id = mjr3d.QNI57)) AND mjr3d.BJUF2 IS NULL) OR (((NOT(mjr3d.QNI57 IS NULL)) AND InSubquery\n" +
@@ -15542,10 +15444,9 @@ WHERE
 			"                                                         │               └─ Project\n" +
 			"                                                         │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"                                                         │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"                                                         │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                         │                           ├─ index: [NOXN3.id]\n" +
-			"                                                         │                           ├─ columns: [id]\n" +
-			"                                                         │                           └─ keys: mjr3d.QNI57\n" +
+			"                                                         │                       └─ Table\n" +
+			"                                                         │                           ├─ name: NOXN3\n" +
+			"                                                         │                           └─ columns: [id]\n" +
 			"                                                         │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"                                                         │   ├─ cacheable: false\n" +
 			"                                                         │   └─ Project\n" +
@@ -15562,10 +15463,9 @@ WHERE
 			"                                                         │               └─ Project\n" +
 			"                                                         │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"                                                         │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"                                                         │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                         │                           ├─ index: [NOXN3.id]\n" +
-			"                                                         │                           ├─ columns: [id]\n" +
-			"                                                         │                           └─ keys: mjr3d.TDEIU\n" +
+			"                                                         │                       └─ Table\n" +
+			"                                                         │                           ├─ name: NOXN3\n" +
+			"                                                         │                           └─ columns: [id]\n" +
 			"                                                         │   END as M6T2N, aac.BTXC5 as BTXC5, aac.id as NTOFG, sn.id as LWQ6O, mjr3d.TUV25 as TUV25]\n" +
 			"                                                         └─ Project\n" +
 			"                                                             ├─ columns: [mjr3d.FJDP5, mjr3d.BJUF2, mjr3d.M22QN, mjr3d.TUV25, mjr3d.ESFVY, mjr3d.QNI57, mjr3d.TDEIU, aac.id, aac.BTXC5, aac.FHCYT, sn.id, sn.BRQP2, sn.FFTBJ, sn.A7XO2, sn.KBO7R, sn.ECDKM, sn.NUMK2, sn.LETOE, sn.YKSSU, sn.FHCYT, CASE  WHEN (NOT(mjr3d.QNI57 IS NULL)) THEN Subquery\n" +
@@ -15584,10 +15484,9 @@ WHERE
 			"                                                             │               └─ Project\n" +
 			"                                                             │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"                                                             │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"                                                             │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                             │                           ├─ index: [NOXN3.id]\n" +
-			"                                                             │                           ├─ columns: [id]\n" +
-			"                                                             │                           └─ keys: mjr3d.QNI57\n" +
+			"                                                             │                       └─ Table\n" +
+			"                                                             │                           ├─ name: NOXN3\n" +
+			"                                                             │                           └─ columns: [id]\n" +
 			"                                                             │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"                                                             │   ├─ cacheable: false\n" +
 			"                                                             │   └─ Project\n" +
@@ -15604,10 +15503,9 @@ WHERE
 			"                                                             │               └─ Project\n" +
 			"                                                             │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"                                                             │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"                                                             │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                             │                           ├─ index: [NOXN3.id]\n" +
-			"                                                             │                           ├─ columns: [id]\n" +
-			"                                                             │                           └─ keys: mjr3d.TDEIU\n" +
+			"                                                             │                       └─ Table\n" +
+			"                                                             │                           ├─ name: NOXN3\n" +
+			"                                                             │                           └─ columns: [id]\n" +
 			"                                                             │   END as M6T2N, aac.BTXC5 as BTXC5, aac.id as NTOFG, sn.id as LWQ6O, mjr3d.TUV25 as TUV25]\n" +
 			"                                                             └─ LeftOuterJoin\n" +
 			"                                                                 ├─ ((((((NOT(mjr3d.QNI57 IS NULL)) AND (sn.id = mjr3d.QNI57)) AND mjr3d.BJUF2 IS NULL) OR (((NOT(mjr3d.QNI57 IS NULL)) AND InSubquery\n" +
@@ -15767,10 +15665,9 @@ WHERE
 			"             │           │                   │               └─ Project\n" +
 			"             │           │                   │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"             │           │                   │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"             │           │                   │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                   │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                   │                           ├─ columns: [id]\n" +
-			"             │           │                   │                           └─ keys: mjr3d.QNI57\n" +
+			"             │           │                   │                       └─ Table\n" +
+			"             │           │                   │                           ├─ name: NOXN3\n" +
+			"             │           │                   │                           └─ columns: [id]\n" +
 			"             │           │                   │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"             │           │                   │   ├─ cacheable: false\n" +
 			"             │           │                   │   └─ Project\n" +
@@ -15787,10 +15684,9 @@ WHERE
 			"             │           │                   │               └─ Project\n" +
 			"             │           │                   │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"             │           │                   │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"             │           │                   │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                   │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                   │                           ├─ columns: [id]\n" +
-			"             │           │                   │                           └─ keys: mjr3d.TDEIU\n" +
+			"             │           │                   │                       └─ Table\n" +
+			"             │           │                   │                           ├─ name: NOXN3\n" +
+			"             │           │                   │                           └─ columns: [id]\n" +
 			"             │           │                   │   END as M6T2N, aac.BTXC5 as BTXC5, aac.id as NTOFG, sn.id as LWQ6O, mjr3d.TUV25 as TUV25]\n" +
 			"             │           │                   └─ Project\n" +
 			"             │           │                       ├─ columns: [mjr3d.FJDP5, mjr3d.BJUF2, mjr3d.M22QN, mjr3d.TUV25, mjr3d.ESFVY, mjr3d.QNI57, mjr3d.TDEIU, aac.id, aac.BTXC5, aac.FHCYT, sn.id, sn.BRQP2, sn.FFTBJ, sn.A7XO2, sn.KBO7R, sn.ECDKM, sn.NUMK2, sn.LETOE, sn.YKSSU, sn.FHCYT, CASE  WHEN (NOT(mjr3d.QNI57 IS NULL)) THEN Subquery\n" +
@@ -15809,10 +15705,9 @@ WHERE
 			"             │           │                       │               └─ Project\n" +
 			"             │           │                       │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"             │           │                       │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"             │           │                       │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                       │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                       │                           ├─ columns: [id]\n" +
-			"             │           │                       │                           └─ keys: mjr3d.QNI57\n" +
+			"             │           │                       │                       └─ Table\n" +
+			"             │           │                       │                           ├─ name: NOXN3\n" +
+			"             │           │                       │                           └─ columns: [id]\n" +
 			"             │           │                       │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"             │           │                       │   ├─ cacheable: false\n" +
 			"             │           │                       │   └─ Project\n" +
@@ -15829,10 +15724,9 @@ WHERE
 			"             │           │                       │               └─ Project\n" +
 			"             │           │                       │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"             │           │                       │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"             │           │                       │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"             │           │                       │                           ├─ index: [NOXN3.id]\n" +
-			"             │           │                       │                           ├─ columns: [id]\n" +
-			"             │           │                       │                           └─ keys: mjr3d.TDEIU\n" +
+			"             │           │                       │                       └─ Table\n" +
+			"             │           │                       │                           ├─ name: NOXN3\n" +
+			"             │           │                       │                           └─ columns: [id]\n" +
 			"             │           │                       │   END as M6T2N, aac.BTXC5 as BTXC5, aac.id as NTOFG, sn.id as LWQ6O, mjr3d.TUV25 as TUV25]\n" +
 			"             │           │                       └─ LeftOuterJoin (estimated cost=1193112.000 rows=125) (actual rows=0 loops=1)\n" +
 			"             │           │                           ├─ ((((((NOT(mjr3d.QNI57 IS NULL)) AND (sn.id = mjr3d.QNI57)) AND mjr3d.BJUF2 IS NULL) OR (((NOT(mjr3d.QNI57 IS NULL)) AND InSubquery\n" +
@@ -16069,10 +15963,9 @@ WHERE
 			"                                                         │               └─ Project\n" +
 			"                                                         │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"                                                         │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"                                                         │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                         │                           ├─ index: [NOXN3.id]\n" +
-			"                                                         │                           ├─ columns: [id]\n" +
-			"                                                         │                           └─ keys: mjr3d.QNI57\n" +
+			"                                                         │                       └─ Table\n" +
+			"                                                         │                           ├─ name: NOXN3\n" +
+			"                                                         │                           └─ columns: [id]\n" +
 			"                                                         │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"                                                         │   ├─ cacheable: false\n" +
 			"                                                         │   └─ Project\n" +
@@ -16089,10 +15982,9 @@ WHERE
 			"                                                         │               └─ Project\n" +
 			"                                                         │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"                                                         │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"                                                         │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                         │                           ├─ index: [NOXN3.id]\n" +
-			"                                                         │                           ├─ columns: [id]\n" +
-			"                                                         │                           └─ keys: mjr3d.TDEIU\n" +
+			"                                                         │                       └─ Table\n" +
+			"                                                         │                           ├─ name: NOXN3\n" +
+			"                                                         │                           └─ columns: [id]\n" +
 			"                                                         │   END as M6T2N, aac.BTXC5 as BTXC5, aac.id as NTOFG, sn.id as LWQ6O, mjr3d.TUV25 as TUV25]\n" +
 			"                                                         └─ Project\n" +
 			"                                                             ├─ columns: [mjr3d.FJDP5, mjr3d.BJUF2, mjr3d.M22QN, mjr3d.TUV25, mjr3d.ESFVY, mjr3d.QNI57, mjr3d.TDEIU, aac.id, aac.BTXC5, aac.FHCYT, sn.id, sn.BRQP2, sn.FFTBJ, sn.A7XO2, sn.KBO7R, sn.ECDKM, sn.NUMK2, sn.LETOE, sn.YKSSU, sn.FHCYT, CASE  WHEN (NOT(mjr3d.QNI57 IS NULL)) THEN Subquery\n" +
@@ -16111,10 +16003,9 @@ WHERE
 			"                                                             │               └─ Project\n" +
 			"                                                             │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"                                                             │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"                                                             │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                             │                           ├─ index: [NOXN3.id]\n" +
-			"                                                             │                           ├─ columns: [id]\n" +
-			"                                                             │                           └─ keys: mjr3d.QNI57\n" +
+			"                                                             │                       └─ Table\n" +
+			"                                                             │                           ├─ name: NOXN3\n" +
+			"                                                             │                           └─ columns: [id]\n" +
 			"                                                             │   WHEN (NOT(mjr3d.TDEIU IS NULL)) THEN Subquery\n" +
 			"                                                             │   ├─ cacheable: false\n" +
 			"                                                             │   └─ Project\n" +
@@ -16131,10 +16022,9 @@ WHERE
 			"                                                             │               └─ Project\n" +
 			"                                                             │                   ├─ columns: [noxn3.id, (row_number() over ( order by noxn3.id asc) - 1) as M6T2N]\n" +
 			"                                                             │                   └─ Window(row_number() over ( order by noxn3.id ASC), noxn3.id)\n" +
-			"                                                             │                       └─ IndexedTableAccess(NOXN3)\n" +
-			"                                                             │                           ├─ index: [NOXN3.id]\n" +
-			"                                                             │                           ├─ columns: [id]\n" +
-			"                                                             │                           └─ keys: mjr3d.TDEIU\n" +
+			"                                                             │                       └─ Table\n" +
+			"                                                             │                           ├─ name: NOXN3\n" +
+			"                                                             │                           └─ columns: [id]\n" +
 			"                                                             │   END as M6T2N, aac.BTXC5 as BTXC5, aac.id as NTOFG, sn.id as LWQ6O, mjr3d.TUV25 as TUV25]\n" +
 			"                                                             └─ LeftOuterJoin\n" +
 			"                                                                 ├─ ((((((NOT(mjr3d.QNI57 IS NULL)) AND (sn.id = mjr3d.QNI57)) AND mjr3d.BJUF2 IS NULL) OR (((NOT(mjr3d.QNI57 IS NULL)) AND InSubquery\n" +
@@ -16315,19 +16205,19 @@ SELECT COUNT(*) FROM E2I7U`,
 		ExpectedPlan: "Project\n" +
 			" ├─ columns: [count(1):0!null->COUNT(*):0]\n" +
 			" └─ Project\n" +
-			"     ├─ columns: [E2I7U.COUNT(1):0!null->COUNT(1):0]\n" +
+			"     ├─ columns: [E2I7U.COUNT(1):0!null]\n" +
 			"     └─ table_count(E2I7U) as COUNT(1)\n" +
 			"",
 		ExpectedEstimates: "Project\n" +
 			" ├─ columns: [count(1) as `COUNT(*)`]\n" +
 			" └─ Project\n" +
-			"     ├─ columns: [E2I7U.COUNT(1) as `COUNT(1)`]\n" +
+			"     ├─ columns: [E2I7U.COUNT(1)]\n" +
 			"     └─ table_count(E2I7U) as COUNT(1)\n" +
 			"",
 		ExpectedAnalysis: "Project\n" +
 			" ├─ columns: [count(1) as `COUNT(*)`]\n" +
 			" └─ Project\n" +
-			"     ├─ columns: [E2I7U.COUNT(1) as `COUNT(1)`]\n" +
+			"     ├─ columns: [E2I7U.COUNT(1)]\n" +
 			"     └─ table_count(E2I7U) as COUNT(1)\n" +
 			"",
 	},

@@ -1,5 +1,13 @@
 # SQL analyzer corrections for Dolt
 
+## Analyzer paired with Dolt v2.7.6
+
+The maintained stack uses Dolt v2.7.6 `1dc4f710c87b75f8560d168e8df4fd2bd391834f`, GMS `a5728034101f276c024d3478e9f08b4c5f4bd786` and Vitess `v0.0.0-20261120232051-da8944cd9673`. The module minimum is Go 1.27.3 and qualification uses Go 1.27.4. Keep at least go-jose/v4 4.1.7, klauspost/compress 1.20.2, golang.org/x/net 0.61.0, golang.org/x/crypto 0.58.0 and google.golang.org/grpc 1.83.2.
+
+Preserve typed database disappearance, view column identity, Full-Text residuals and keyless cardinality, supported historical bindings, global SET privilege rechecks and ordinary session assignments. Qualify contributor and maintained regressions in normal and prepared execution. Consumer main modules pin the exact published fork revision and sums.
+
+The following entries record earlier adaptations and the scope of their original verification.
+
 ## October 27 report corrections
 
 Retain fulghum's complete shared keyless-unique scripts from [GMS #4078](https://github.com/dolthub/go-mysql-server/pull/4078), head `686f05f280d84b33253be7e3ef60218e4faf03da`, including normal/prepared memory-harness entry points and its explicit unsupported virtual-unique skip. Dolt exercises those scripts against its native storage writer; a memory-harness pass alone does not qualify Dolt indexes.
@@ -8,7 +16,7 @@ The NULL branch correction is limited to floating and date/datetime types; typed
 
 Adapt skysoul1024's Dolt #12218 and #12220–12223 reproductions: convert and truncate IGNORE values by the target text/binary family, materialize omitted required defaults before generated expressions with runtime warnings, retain non-NULL UNION types, preserve zero-date numeric zero, and convert booleans through existing YEAR/ENUM/SET integer rules. Normal and prepared consumer SQL fixtures cover the reported behavior. Keep strict-mode rejection and duplicate-only-ignore semantics separate.
 
-This dependency fork starts at Dolt v2.6.0's analyzer, dolthub/go-mysql-server `38a1fb50b434dc88df4a6e6dd3a3b50598dc9446`, and requires Go 1.27.3. The upstream base now includes PRs #4044 and #4056; retain each correction once, together with the fork's SQL, catalog and historical-parameter protections.
+The preceding integration used Dolt v2.6.0's analyzer, dolthub/go-mysql-server `38a1fb50b434dc88df4a6e6dd3a3b50598dc9446`, and used Go 1.27.3. Its upstream base included PRs #4044 and #4056. Retain each correction once, together with the fork's SQL, catalog and historical-parameter protections.
 
 It adapts angelamayxie's [PR #4044](https://github.com/dolthub/go-mysql-server/pull/4044), head `8de54b7c6a8955680da461ed2bf7fbf25414f201`, for [Dolt #12141](https://github.com/dolthub/dolt/issues/12141). Every projected alias receives a column ID even when it is unavailable to sibling projections. Preserve the contributor's view and query-plan regressions.
 
@@ -57,3 +65,7 @@ The normal/prepared embedded-driver fixtures cover both branch outcomes and comp
 [Dolt #12207](https://github.com/dolthub/dolt/issues/12207): require SYSTEM_VARIABLES_ADMIN (also implied by SUPER) for GLOBAL, PERSIST and PERSIST_ONLY assignments. Check the entire SET before evaluating assignments, and check current privileges again when executing retained bound plans. Expression rewrites preserve the authorization handler. Session variables, user variables, row assignments and engine initialization through the variable registry retain their existing behavior.
 
 Regressions cover explicit scope aliases, global transactions, persisted values, grant/revoke on a retained session, copied bound plans and rejection before partial assignment.
+
+## Full-Text alias scope
+
+MATCH resolves ordinary table aliases only in the current lexical scope. An alias reused inside a derived table cannot replace an outer Full-Text table, regardless of join order. Preserve the existing derived-column alias handling and UPDATE traversal. Normal/prepared fixtures cover reused ordinary and derived aliases with distinct-name and reversed-order controls on both memory and Dolt backends.

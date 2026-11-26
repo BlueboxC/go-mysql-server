@@ -18,11 +18,11 @@ func TestReportBooleanYearEnumSet(t *testing.T) {
 			got, gr, ge := typ.Convert(ctx, v)
 			want, wr, we := typ.Convert(ctx, n)
 			if !reflect.DeepEqual(got, want) || gr != wr || (ge == nil) != (we == nil) {
-				t.Fatalf("%s %t: %v/%v vs integer %v/%v", typ, v, got, ge, want, we)
+				t.Errorf("%s %t: %v/%v vs integer %v/%v", typ, v, got, ge, want, we)
 			}
 		}
 		if _, _, err := typ.Convert(ctx, "true"); err == nil {
-			t.Fatalf("%s accepted text true", typ)
+			t.Errorf("%s accepted text true", typ)
 		}
 	}
 }
