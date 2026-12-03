@@ -119,6 +119,7 @@ func (b *Builder) buildSelect(inScope *scope, s *ast.Select) (outScope *scope) {
 	if needsAggregation {
 		outScope = b.buildAggregation(fromScope, projScope, groupingCols, having)
 	} else if fromScope.windowFuncs != nil {
+		b.rejectWindowAliasesInHaving(fromScope, projScope, having)
 		outScope = b.buildWindow(fromScope, projScope)
 	} else {
 		outScope = b.buildInnerProj(fromScope, projScope)
